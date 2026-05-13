@@ -1,0 +1,1605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Surface Codes in Quantum Error Correction — Pedagogical Guide</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{--bg:#faf9f7;--text:#222;--border:#e5e5e5;--card:#fff;--code-bg:rgba(0,0,0,0.055);--aside-bg:#f0eeea;--aside-border:#d5d0c8;--example-bg:#eef6ff;--example-border:#b8d4f0;--warn-bg:#fff8ee;--warn-border:#e8d5a8;--part1:#cc4433;--part2:#2266aa;--part3:#228855;--part4:#8833aa;--part5:#dd7733;--part6:#555}
+  body{font-family:'Crimson Pro','Georgia',serif;background:var(--bg);color:var(--text);line-height:1.7;min-height:100vh;display:flex;flex-direction:column}
+  header{background:#1a1a2e;color:#eee;padding:18px 24px;position:sticky;top:0;z-index:100;box-shadow:0 2px 16px rgba(0,0,0,0.35)}
+  .header-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .header-label{font-size:10px;letter-spacing:0.18em;text-transform:uppercase;opacity:0.5;font-family:'DM Sans',sans-serif;margin-bottom:3px}
+  header h1{font-size:clamp(16px,3.5vw,22px);font-weight:700;letter-spacing:-0.03em;line-height:1.2}
+  .toc-btn{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:#fff;border-radius:8px;padding:8px 14px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:12px;white-space:nowrap;transition:background 0.2s}
+  .toc-btn:hover{background:rgba(255,255,255,0.2)}
+  .progress-track{margin-top:12px;height:3px;background:rgba(255,255,255,0.1);border-radius:2px;overflow:hidden}
+  .progress-fill{height:100%;border-radius:2px;transition:width 0.4s ease}
+  .layout{display:flex;flex:1;position:relative}
+  .sidebar{display:none;width:340px;max-width:85vw;background:var(--card);border-right:1px solid var(--border);padding:16px 0;overflow-y:auto;position:absolute;top:0;left:0;bottom:0;z-index:50;box-shadow:6px 0 24px rgba(0,0,0,0.1)}
+  .sidebar.open{display:block}
+  .sidebar-part-label{padding:10px 20px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;font-family:'DM Sans',sans-serif;border-left:3px solid;margin-top:10px}
+  .sidebar-item{display:block;width:100%;text-align:left;padding:8px 20px 8px 30px;border:none;background:transparent;cursor:pointer;font-size:13px;color:#666;font-family:'Crimson Pro',serif;line-height:1.4;transition:background 0.15s}
+  .sidebar-item:hover{background:rgba(0,0,0,0.04)}
+  .sidebar-item.active{background:rgba(0,0,0,0.06);color:#111;font-weight:600}
+  main{flex:1;overflow-y:auto;padding:32px 24px 48px;max-width:780px;margin:0 auto;width:100%}
+  .part-badge{display:inline-block;padding:4px 14px;border-radius:20px;color:#fff;font-size:11px;font-weight:700;font-family:'DM Sans',sans-serif;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:14px}
+  main h2{font-size:clamp(22px,4vw,28px);font-weight:700;margin-bottom:24px;letter-spacing:-0.03em;line-height:1.2;color:#111}
+  .content-body h3{font-size:17px;font-weight:700;margin:30px 0 10px;color:#222;letter-spacing:-0.01em}
+  .content-body p{font-size:15px;line-height:1.78;color:#333;margin-bottom:14px}
+  .content-body strong{color:#111}
+  .content-body ul,.content-body ol{margin:8px 0 14px;padding-left:24px}
+  .content-body li{margin-bottom:6px;line-height:1.65;font-size:14.5px}
+  code,.math-expr{background:var(--code-bg);padding:2px 7px;border-radius:4px;font-size:0.88em;font-family:'JetBrains Mono',monospace}
+  .aside{background:var(--aside-bg);border:1px solid var(--aside-border);border-radius:10px;padding:14px 18px;margin:16px 0;font-size:14px;line-height:1.7}
+  .aside-label{font-family:'DM Sans',sans-serif;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:6px;color:#887755}
+  .example{background:var(--example-bg);border:1px solid var(--example-border);border-radius:10px;padding:14px 18px;margin:16px 0;font-size:14px;line-height:1.7}
+  .example-label{font-family:'DM Sans',sans-serif;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:6px;color:#3366aa}
+  .warning{background:var(--warn-bg);border:1px solid var(--warn-border);border-radius:10px;padding:14px 18px;margin:16px 0;font-size:14px;line-height:1.7}
+  .warning-label{font-family:'DM Sans',sans-serif;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:6px;color:#aa7722}
+  .diagram-box{background:rgba(0,0,0,0.025);border:1px solid var(--border);border-radius:12px;padding:16px 12px;margin:20px 0}
+  .diagram-controls{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+  .diagram-btn{padding:5px 14px;border-radius:7px;border:1px solid #bbb;background:#fff;cursor:pointer;font-size:12px;font-family:'DM Sans',sans-serif;transition:all 0.15s}
+  .diagram-btn.active{border:2px solid var(--part1);background:#fde;font-weight:700}
+  .diagram-caption{font-size:11.5px;color:#777;margin-top:8px;line-height:1.5;font-family:'DM Sans',sans-serif}
+  svg{width:100%;height:auto}
+  .quiz-score{border-radius:10px;padding:12px 18px;margin-bottom:20px;font-size:15px;font-weight:600;font-family:'DM Sans',sans-serif}
+  .quiz-score.perfect{background:rgba(40,167,69,0.1);border:1px solid #28a745;color:#1a7a35}
+  .quiz-score.good{background:rgba(255,193,7,0.12);border:1px solid #ffc107;color:#856404}
+  .quiz-score.retry{background:rgba(220,53,69,0.08);border:1px solid #dc3545;color:#a71d2a}
+  .quiz-question{margin-bottom:24px;background:rgba(0,0,0,0.02);border-radius:12px;padding:18px;border:1px solid rgba(0,0,0,0.07);transition:border-color 0.3s,background 0.3s}
+  .quiz-question.correct{background:rgba(40,167,69,0.04);border-color:#28a745}
+  .quiz-question.wrong{background:rgba(220,53,69,0.04);border-color:#dc3545}
+  .quiz-q-text{font-weight:600;font-size:14.5px;margin-bottom:14px;line-height:1.55}
+  .quiz-q-num{color:#999;margin-right:8px;font-family:'DM Sans',sans-serif}
+  .quiz-option{display:block;width:100%;text-align:left;padding:9px 16px;border-radius:8px;background:rgba(255,255,255,0.85);border:1px solid rgba(0,0,0,0.1);cursor:pointer;font-size:13.5px;font-family:'Crimson Pro',serif;line-height:1.55;margin-bottom:6px;transition:all 0.15s}
+  .quiz-option:hover:not(.locked){background:rgba(100,100,255,0.06)}
+  .quiz-option.selected{border:2px solid #667eea;background:rgba(100,100,255,0.07)}
+  .quiz-option.correct-answer{border:2px solid #28a745;background:rgba(40,167,69,0.13)}
+  .quiz-option.wrong-answer{border:2px solid #dc3545;background:rgba(220,53,69,0.1)}
+  .quiz-option.locked{cursor:default}
+  .opt-letter{font-weight:600;margin-right:8px;color:#888;font-family:'DM Sans',sans-serif}
+  .check-btn{margin-top:10px;padding:7px 22px;border-radius:8px;background:#333;color:#fff;border:none;cursor:pointer;font-size:13px;font-weight:600;font-family:'DM Sans',sans-serif;transition:background 0.2s}
+  .check-btn:hover{background:#111}
+  .explanation-box{margin-top:12px;padding:12px 16px;background:rgba(0,0,0,0.03);border-radius:8px;font-size:13.5px;line-height:1.65;color:#444;border-left:3px solid #999}
+  .nav-bar{display:flex;justify-content:space-between;align-items:center;margin-top:44px;padding-top:20px;border-top:1px solid var(--border)}
+  .nav-btn{padding:10px 26px;border-radius:10px;font-size:14px;font-family:'DM Sans',sans-serif;cursor:pointer;font-weight:500;transition:all 0.2s;border:1px solid #ccc;background:#fff;color:#333}
+  .nav-btn:disabled{opacity:0.35;cursor:default}
+  .nav-btn.primary{border:none;color:#fff;font-weight:600}
+  .nav-btn.primary:hover:not(:disabled){filter:brightness(1.1)}
+  .nav-counter{font-size:12px;color:#999;font-family:'DM Sans',sans-serif}
+  .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.25);z-index:45}
+  .overlay.open{display:block}
+  @media(max-width:600px){main{padding:20px 16px 40px}header{padding:14px 16px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-row">
+    <div><div class="header-label">Pedagogical Guide</div><h1>Surface Codes in Quantum Error Correction</h1></div>
+    <button class="toc-btn" onclick="toggleSidebar()">☰ Contents</button>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+</header>
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+<div class="layout">
+  <nav class="sidebar" id="sidebar"></nav>
+  <main id="mainContent"></main>
+</div>
+<script>
+const PARTS=[{num:1,title:"The Toric Code",color:"#cc4433"},{num:2,title:"The Planar Code",color:"#2266aa"},{num:3,title:"The Rotated Planar Code",color:"#228855"},{num:4,title:"Decoding Surface Codes",color:"#8833aa"},{num:5,title:"Logical Operations & Lattice Surgery",color:"#dd7733"},{num:6,title:"Experiments & the Frontier",color:"#555555"}];
+
+const SECTIONS = [
+// ══════════════════════════════════════════════════════════════
+// PART I: THE TORIC CODE
+// ══════════════════════════════════════════════════════════════
+{
+  id:"toric-intro", part:1, partTitle:"The Toric Code",
+  title:"From Stabilizer Codes to Topological Protection",
+  content:`<p>You already know the stabilizer formalism intimately—you've wielded it to simulate Clifford circuits on qudits and probed measurement-induced phase transitions. So let's skip the textbook preamble and jump to the key conceptual leap that Kitaev made in 1997: <strong>what if the stabilizer generators had a geometric, local structure on a 2D lattice, and the logical information was protected not by algebraic distance alone, but by topology?</strong></p>
+
+<p>In a generic [[n,k,d]] stabilizer code, the code distance d is an algebraic quantity: the minimum weight of any logical operator. Kitaev's insight was to embed qubits on the edges of a lattice on a closed 2D manifold, define stabilizers as local operators tied to vertices and faces, and then observe that <strong>logical operators correspond to topologically non-trivial loops</strong>. A single-qubit error creates a pair of local excitations (anyons), and a logical error requires dragging an anyon around a non-contractible cycle of the manifold—across the entire system.</p>
+
+<div class="aside"><div class="aside-label">💡 Intuition checkpoint</div>Think of it this way: in the Steane [[7,1,3]] code you already know, a weight-3 logical operator exists because the code has algebraic distance 3. In the toric code, the minimum-weight logical operator is a string of Paulis that <em>wraps around the torus</em>. Making the torus bigger (increasing L) makes that string longer, so the distance grows with the system size. No other stabilizer code family gives you this "distance for free from geometry" property so naturally.</div>
+
+<p>This is the toric code. The "toric" comes from the simplest closed 2D manifold with non-trivial topology: the torus (a square with periodic boundary conditions). On a torus of linear size L, the code has parameters <strong>[[2L², 2, L]]</strong>—two logical qubits protected by a distance that scales with the system size. The stabilizer group is generated by purely local, weight-4 Pauli operators, which makes syndrome extraction experimentally friendly.</p>
+
+<h3>Why this matters for you</h3>
+<p>Your experience with stabilizer simulations means you can immediately appreciate the structure. The toric code's stabilizer group isn't just any commuting set—it has the structure of a <strong>Z₂ chain complex</strong>. The vertex operators are coboundary operators, the plaquette operators are boundary operators, and logical operators live in the first homology and cohomology groups of the torus. This algebraic topology perspective will be a recurring theme throughout this guide.</p>
+
+<h3>Roadmap for Part I</h3>
+<p>We'll build up the toric code in three stages: first the mathematical structure (lattice, stabilizers, logical qubits, Hamiltonian), then the physics of anyonic excitations (how errors create quasiparticles and how syndrome measurement detects them), and finally the homological perspective that unifies everything and generalizes to arbitrary surfaces.</p>`
+},
+{
+  id:"toric-math", part:1, partTitle:"The Toric Code",
+  title:"Mathematical Structure of the Toric Code",
+  diagram:"toric-lattice",
+  content:`<h3>The Lattice & Qubits</h3>
+<p>Consider a square lattice of size L × L with periodic boundary conditions (a torus). Place one qubit on each <strong>edge</strong> of the lattice. There are 2L² edges (L² horizontal + L² vertical), hence n = 2L² physical qubits.</p>
+
+<div class="aside"><div class="aside-label">💡 Why edges, not vertices?</div>This is a design choice that makes the stabilizer structure clean. Placing qubits on edges means we can define one type of stabilizer per vertex (acting on the edges touching it) and another per face (acting on the edges bounding it). If we placed qubits on vertices instead, we'd get a different but equivalent code—this is the "primal vs. dual lattice" duality that we'll see again later.</div>
+
+<h3>Stabilizer Generators</h3>
+<p>For each vertex v, define the <strong>star (vertex) operator</strong>:</p>
+<p><code>A_v = ∏_{e ∋ v} X_e</code></p>
+<p>This is the product of Pauli-X on all edges incident to v. On the bulk square lattice, each vertex touches 4 edges (up, down, left, right), so A_v is weight-4.</p>
+
+<p>For each face (plaquette) f, define the <strong>plaquette operator</strong>:</p>
+<p><code>B_f = ∏_{e ∈ ∂f} Z_e</code></p>
+<p>This is the product of Pauli-Z on all edges bounding the face f. Each square plaquette has 4 boundary edges, so B_f is also weight-4.</p>
+
+<div class="example"><div class="example-label">🔬 Worked example: L=2 toric code</div>
+<p>The L=2 toric code has 2·2² = 8 qubits, 4 vertices, and 4 faces. Let's label the horizontal edges h₁,h₂,h₃,h₄ and vertical edges v₁,v₂,v₃,v₄.</p>
+<p>Vertex operator at the top-left vertex: <code>A₁ = X_{h₁} X_{h₂} X_{v₁} X_{v₃}</code> (the 4 edges meeting at that vertex, remembering the periodic wrapping).</p>
+<p>Plaquette operator for the top-left face: <code>B₁ = Z_{h₁} Z_{v₁} Z_{h₃} Z_{v₂}</code> (the 4 edges forming that square).</p>
+<p>You can verify: A₁ and B₁ share exactly the edges h₁ and v₁ (2 edges). Since X and Z anticommute on each shared edge, the total sign is (−1)² = +1, so they commute. ✓</p>
+</div>
+
+<h3>Why do all stabilizers commute?</h3>
+<p><strong>Commutativity:</strong> A_v and B_f always commute. The argument is purely geometric:</p>
+<ul>
+<li>A vertex v is a corner of either 0, 1, 2, 3, or 4 of the faces on the lattice.</li>
+<li>But on a square lattice, a vertex is a corner of exactly 4 faces. For any <em>particular</em> face f, the vertex v is either: not a corner of f (sharing 0 edges), or a corner of f (sharing exactly 2 edges—the two edges of f that meet at v).</li>
+<li>Since X and Z anticommute on each shared qubit, and the number of shared qubits is always <strong>even</strong> (0 or 2), we get (−1)^(even) = +1. The operators commute.</li>
+</ul>
+
+<div class="warning"><div class="warning-label">⚠️ Common confusion</div>It's tempting to think "of course X-type and Z-type operators commute because X and Z commute on different qubits." But they <em>anti</em>commute on the <em>same</em> qubit! The magic is that the geometric constraint forces an even overlap. This even-overlap property is what makes CSS (Calderbank-Shor-Steane) codes work in general, and the surface code achieves it through the lattice geometry.</div>
+
+<h3>Counting logical qubits — step by step</h3>
+<p>This is a crucial calculation, so let's be meticulous:</p>
+<ol>
+<li><strong>Physical qubits:</strong> n = 2L² (one per edge)</li>
+<li><strong>Vertex operators:</strong> L² total (one per vertex)</li>
+<li><strong>Plaquette operators:</strong> L² total (one per face)</li>
+<li><strong>Are all 2L² generators independent?</strong> No! There are exactly 2 relations:
+  <ul>
+  <li><code>∏_v A_v = I</code>: The product of ALL vertex operators is the identity. Why? Each edge belongs to exactly 2 vertices (its endpoints). So in the product ∏_v A_v, each X_e appears exactly twice, and X² = I.</li>
+  <li><code>∏_f B_f = I</code>: The product of ALL plaquette operators is the identity. Why? Each edge borders exactly 2 faces. So each Z_e appears exactly twice, and Z² = I.</li>
+  </ul>
+</li>
+<li><strong>Independent generators:</strong> 2L² − 2</li>
+<li><strong>Logical qubits:</strong> k = n − (number of independent generators) = 2L² − (2L² − 2) = <strong>2</strong></li>
+</ol>
+
+<div class="aside"><div class="aside-label">💡 Why two constraints and not more?</div>
+<p>It might seem like we could have many more dependencies among the 2L² generators. But notice: the two constraints ∏_v A_v = I and ∏_f B_f = I are the <em>only</em> ones. Any other apparent dependency reduces to one of these. This is a theorem, not an obvious fact — it follows from the lattice being a connected, closed surface (the torus). On a disconnected lattice or one with boundary, the count changes. We'll see exactly this when we move to the planar code in Part II.</p>
+<p>These two constraints are also the first hint of something deeper: they correspond to the identity ∂₁ ∘ ∂₂ = 0 in algebraic topology ("the boundary of a boundary is empty"), which the homology section will unpack fully.</p></div>
+
+<h3>The Hamiltonian Perspective</h3>
+<p>Kitaev defined the toric code Hamiltonian:</p>
+<p><code>H = −J_s Σ_v A_v − J_p Σ_f B_f</code></p>
+<p>Both J_s, J_p &gt; 0, so the Hamiltonian rewards states where each stabilizer has eigenvalue +1. Since all A_v and B_f commute with each other and each squares to the identity (A_v² = B_f² = I), their eigenvalues are ±1 independently, and every energy eigenstate is a simultaneous eigenstate of all of them.</p>
+<ul>
+<li><strong>Ground states:</strong> All stabilizers have eigenvalue +1 → energy E₀ = −J_s · L² − J_p · L²</li>
+<li><strong>First excited states:</strong> Exactly one stabilizer flipped to −1 → energy E₀ + 2J_s or E₀ + 2J_p</li>
+<li><strong>Energy gap:</strong> Δ = 2·min(J_s, J_p) — a finite gap that persists for all system sizes L</li>
+</ul>
+
+<h3>Why is the ground state exactly 4-fold degenerate?</h3>
+<p>This is the central claim, and it deserves a careful, step-by-step justification. There are three distinct ways to see it — each illuminates a different aspect.</p>
+
+<p><strong>Argument 1: Pure counting (algebraic).</strong> The Hilbert space of n = 2L² qubits has dimension 2^{2L²}. The stabilizer group 𝒮 has 2L² − 2 independent generators (as we computed above). Each independent generator cuts the code space dimension in half (the code space is the simultaneous +1 eigenspace). So:</p>
+<p style="text-align:center"><code>dim(code space) = 2^{2L²} / 2^{2L²−2} = 2² = 4</code></p>
+<p>Four-dimensional code space → 4-fold degenerate ground state. This is the standard stabilizer argument — clean, but it doesn't explain <em>why</em> there are exactly 2L²−2 independent generators rather than 2L².</p>
+
+<p><strong>Argument 2: Logical degrees of freedom (operational).</strong> A 4-dimensional space is exactly the Hilbert space of <strong>2 logical qubits</strong> (k=2). The two logical qubits are the "hidden" degrees of freedom that the code stores. They can't be detected by any local measurement (any local operator either commutes with all stabilizers and acts trivially on the code space, or it anticommutes with some stabilizer and doesn't preserve the code space). The 4 ground states are the 4 basis states |0̄0̄⟩, |0̄1̄⟩, |1̄0̄⟩, |1̄1̄⟩ of these two logical qubits.</p>
+
+<div class="example"><div class="example-label">🔬 Building the 4 ground states explicitly</div>
+<p>Pick any reference ground state |ψ₀⟩ (the "reference codeword," e.g. all-zeros stabilized by all stabilizers). The other 3 ground states are obtained by acting with the logical operators:</p>
+<ul>
+  <li><strong>|ψ₀⟩</strong>: the reference state. Both logical qubits are |0̄⟩.</li>
+  <li><strong>X̄₁|ψ₀⟩</strong>: logical qubit 1 flipped to |1̄⟩. Still a ground state because X̄₁ commutes with all stabilizers.</li>
+  <li><strong>X̄₂|ψ₀⟩</strong>: logical qubit 2 flipped to |1̄⟩.</li>
+  <li><strong>X̄₁X̄₂|ψ₀⟩</strong>: both logical qubits flipped.</li>
+</ul>
+<p>These 4 states are mutually orthogonal (they differ by logical X operations) and all have exactly the same energy E₀. No local measurement can distinguish them — distinguishing them requires measuring a string operator that wraps all the way around the torus.</p>
+</div>
+
+<p><strong>Argument 3: Topological order (the deepest explanation).</strong> The 4-fold degeneracy is not a coincidence of the specific Hamiltonian — it is a consequence of the <em>topological order</em> of the phase. Here is what that means precisely:</p>
+
+<div style="background:rgba(0,0,0,0.03);border-radius:12px;padding:18px 20px;margin:16px 0;border:1px solid #ddd">
+  <div style="font-family:'DM Sans',sans-serif;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:#666;margin-bottom:12px">🌀 Why topological order forces the degeneracy</div>
+  <p style="font-size:14px;margin-bottom:10px">In a topologically ordered phase, the ground state degeneracy on a closed surface is determined entirely by the surface's topology — not by the details of the Hamiltonian, the lattice spacing, the coupling strengths, or any local property. For the toric code phase on a torus, the formula is:</p>
+  <p style="text-align:center;font-size:15px"><code>GSD = |H₁(T², Z₂)| = 4</code></p>
+  <p style="font-size:14px;margin-bottom:0">This is the number of elements in the first Z₂ homology group of the torus — which we'll work through in the homology section. The key point: on a <strong>sphere</strong> (genus 0), the same Hamiltonian gives GSD = 1 (no degeneracy). On a <strong>torus</strong> (genus 1), GSD = 4. On a <strong>double torus</strong> (genus 2), GSD = 16. The ground state "knows" the global topology of the surface it lives on, even though the Hamiltonian is purely local.</p>
+</div>
+
+<h3>Why can't local perturbations split the degeneracy?</h3>
+<p>This is the key operational consequence. Suppose you add a small perturbation δH to the Hamiltonian — any sum of local operators (things that act on a bounded region of the lattice). Does δH split the 4 ground states into states with slightly different energies?</p>
+
+<p><strong>The answer is no</strong>, and here's the argument. To split the degeneracy, the perturbation would need to have a nonzero matrix element between two distinct ground states — say, between |ψ₀⟩ and X̄₁|ψ₀⟩. But the only operators that can connect these two states must implement the logical operator X̄₁ (or something equivalent). And X̄₁ is a product of X operators along a non-contractible loop of length L. No local operator — acting on a region of size much smaller than L — can be equivalent to this string.</p>
+
+<div class="aside"><div class="aside-label">💡 The perturbation theory argument</div>
+<p>More formally: in perturbation theory, the effective Hamiltonian at order p is a sum of operators of weight at most p (products of p terms from δH). To create a matrix element between |ψ₀⟩ and X̄₁|ψ₀⟩, you need weight ≥ L. So the energy splitting is at most of order (δ/Δ)^L — exponentially small in system size. As L → ∞, the splitting vanishes. This is the hallmark of topological protection: the code distance L controls not just error correction, but also resistance to Hamiltonian perturbations.</p>
+</div>
+
+<div class="example"><div class="example-label">🔬 Contrast with symmetry-breaking degeneracy</div>
+<p>An ordinary ferromagnet has a 2-fold degenerate ground state (spin-up |↑↑↑…⟩ vs spin-down |↓↓↓…⟩). This degeneracy <em>can</em> be split by adding a tiny global magnetic field: δH = −ε Σᵢ Zᵢ. This field is local (weight-1 on each site) and immediately distinguishes the two states. You only need a <em>single-site</em> perturbation.</p>
+<p>In the toric code, by contrast, the analogous operation would require a perturbation acting on a string of L qubits simultaneously — a coherent, non-local operation. For L = 1000, that's 1000-qubit coherence. The topological degeneracy is exponentially more robust than the symmetry-breaking degeneracy.</p>
+<p>This difference runs deep: the symmetry-breaking degeneracy is associated with a <em>local order parameter</em> (the magnetization ⟨Z⟩) that distinguishes the two states. The topological degeneracy has <em>no local order parameter</em> — no local observable differs between the 4 ground states. The degeneracy is invisible to any local probe.</p>
+</div>
+
+<h3>The 4 ground states as logical computational basis states</h3>
+<p>From a quantum information perspective, the 4-dimensional code space is the Hilbert space C² ⊗ C² of two logical qubits. We label the four ground states as:</p>
+<p style="text-align:center"><code>|0̄_L 0̄_L⟩,  |0̄_L 1̄_L⟩,  |1̄_L 0̄_L⟩,  |1̄_L 1̄_L⟩</code></p>
+<p>These 4 states are:</p>
+<ul>
+  <li><strong>All degenerate</strong> in energy — exactly the same E₀.</li>
+  <li><strong>Mutually orthogonal</strong> — they form an orthonormal basis of the code space.</li>
+  <li><strong>All stabilized</strong> by every element of 𝒮 — measuring any A_v or B_f returns +1 on all four of them.</li>
+  <li><strong>Locally indistinguishable</strong> — no measurement on a region of size &lt; L can tell them apart.</li>
+</ul>
+<p>The degeneracy is exact (not approximate) for the ideal Hamiltonian, and exponentially precise for any realistic perturbation of it.</p>
+
+<h3>Logical Operators</h3>
+<p>We've established that there are exactly 2 logical qubits encoded in the code space. The logical operators are the operators that act nontrivially on these logical qubits. Let's derive them carefully rather than just state them.</p>
+
+<p><strong>What constraints must a logical operator satisfy?</strong></p>
+<ol>
+  <li>It must preserve the code space — so it must commute with every stabilizer A_v and B_f (otherwise it maps code states to excited states with flipped stabilizers).</li>
+  <li>It must act nontrivially on the code space — so it must <em>not</em> itself be a product of stabilizers (a pure stabilizer acts as identity on the code space).</li>
+</ol>
+<p>Operators satisfying (1) but not (2) are the <strong>normalizer</strong> of the stabilizer group. The logical operators are the normalizer modulo the stabilizer group itself.</p>
+
+<p><strong>Deriving the Z-type logical operators.</strong> A Z-type operator (product of Z's on some set of edges S) commutes with every B_f automatically (Z commutes with Z). So condition (1) reduces to: it must commute with every A_v. Since A_v is a product of X's, and Z anticommutes with X on the same qubit, the operator ∏_{e∈S} Z_e anticommutes with A_v iff |S ∩ star(v)| is odd. For all vertices v to have even overlap with S, the set S must be a <strong>1-cycle</strong> (a closed loop — every vertex is incident to an even number of edges in S). So: Z-type logical operators are exactly closed loops of Z.</p>
+
+<p>A contractible closed loop is just a product of plaquette operators B_f — it's a stabilizer. So a <em>nontrivial</em> logical operator must be a non-contractible closed loop. On the torus, there are exactly 2 independent such loops:</p>
+
+<svg viewBox="0 0 700 280" xmlns="http://www.w3.org/2000/svg" style="margin:16px 0;max-width:100%">
+  <defs>
+    <marker id="ah" viewBox="0 0 8 6" refX="8" refY="3" markerWidth="5" markerHeight="4" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#c33"/></marker>
+    <marker id="av" viewBox="0 0 8 6" refX="8" refY="3" markerWidth="5" markerHeight="4" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#2266aa"/></marker>
+  </defs>
+  <!-- LEFT: Z̄₁ horizontal -->
+  <text x="160" y="18" text-anchor="middle" font-size="13" font-weight="700" fill="#c33" font-family="DM Sans,sans-serif">Z̄₁ — horizontal loop</text>
+  <!-- grid lines -->
+  <g stroke="#ddd" stroke-width="1.2">
+    <line x1="40" y1="40" x2="280" y2="40"/>
+    <line x1="40" y1="100" x2="280" y2="100"/>
+    <line x1="40" y1="160" x2="280" y2="160"/>
+    <line x1="40" y1="220" x2="280" y2="220"/>
+    <line x1="40" y1="40" x2="40" y2="220"/>
+    <line x1="120" y1="40" x2="120" y2="220"/>
+    <line x1="200" y1="40" x2="200" y2="220"/>
+    <line x1="280" y1="40" x2="280" y2="220"/>
+  </g>
+  <!-- Z̄₁: highlight row 1 horizontal edges -->
+  <line x1="40" y1="100" x2="120" y2="100" stroke="#c33" stroke-width="5"/>
+  <line x1="120" y1="100" x2="200" y2="100" stroke="#c33" stroke-width="5"/>
+  <line x1="200" y1="100" x2="280" y2="100" stroke="#c33" stroke-width="5"/>
+  <!-- wrap-around arrow -->
+  <path d="M278,100 Q295,85 40,100" stroke="#c33" stroke-width="2.5" fill="none" stroke-dasharray="5 3" marker-end="url(#ah)"/>
+  <!-- vertices -->
+  <g fill="#333">
+    <circle cx="40" cy="40" r="4"/><circle cx="120" cy="40" r="4"/><circle cx="200" cy="40" r="4"/><circle cx="280" cy="40" r="4"/>
+    <circle cx="40" cy="100" r="4"/><circle cx="120" cy="100" r="4"/><circle cx="200" cy="100" r="4"/><circle cx="280" cy="100" r="4"/>
+    <circle cx="40" cy="160" r="4"/><circle cx="120" cy="160" r="4"/><circle cx="200" cy="160" r="4"/><circle cx="280" cy="160" r="4"/>
+    <circle cx="40" cy="220" r="4"/><circle cx="120" cy="220" r="4"/><circle cx="200" cy="220" r="4"/><circle cx="280" cy="220" r="4"/>
+  </g>
+  <text x="160" y="250" text-anchor="middle" font-size="12" fill="#c33" font-family="DM Sans">Z on all edges in a horizontal row</text>
+  <text x="160" y="266" text-anchor="middle" font-size="11" fill="#888" font-family="DM Sans">wraps around torus (periodic b.c.)</text>
+
+  <!-- RIGHT: Z̄₂ vertical -->
+  <text x="540" y="18" text-anchor="middle" font-size="13" font-weight="700" fill="#2266aa" font-family="DM Sans,sans-serif">Z̄₂ — vertical loop</text>
+  <g stroke="#ddd" stroke-width="1.2">
+    <line x1="420" y1="40" x2="660" y2="40"/>
+    <line x1="420" y1="100" x2="660" y2="100"/>
+    <line x1="420" y1="160" x2="660" y2="160"/>
+    <line x1="420" y1="220" x2="660" y2="220"/>
+    <line x1="420" y1="40" x2="420" y2="220"/>
+    <line x1="500" y1="40" x2="500" y2="220"/>
+    <line x1="580" y1="40" x2="580" y2="220"/>
+    <line x1="660" y1="40" x2="660" y2="220"/>
+  </g>
+  <!-- Z̄₂: highlight column 1 vertical edges -->
+  <line x1="500" y1="40" x2="500" y2="100" stroke="#2266aa" stroke-width="5"/>
+  <line x1="500" y1="100" x2="500" y2="160" stroke="#2266aa" stroke-width="5"/>
+  <line x1="500" y1="160" x2="500" y2="220" stroke="#2266aa" stroke-width="5"/>
+  <path d="M500,218 Q515,240 500,40" stroke="#2266aa" stroke-width="2.5" fill="none" stroke-dasharray="5 3" marker-end="url(#av)"/>
+  <g fill="#333">
+    <circle cx="420" cy="40" r="4"/><circle cx="500" cy="40" r="4"/><circle cx="580" cy="40" r="4"/><circle cx="660" cy="40" r="4"/>
+    <circle cx="420" cy="100" r="4"/><circle cx="500" cy="100" r="4"/><circle cx="580" cy="100" r="4"/><circle cx="660" cy="100" r="4"/>
+    <circle cx="420" cy="160" r="4"/><circle cx="500" cy="160" r="4"/><circle cx="580" cy="160" r="4"/><circle cx="660" cy="160" r="4"/>
+    <circle cx="420" cy="220" r="4"/><circle cx="500" cy="220" r="4"/><circle cx="580" cy="220" r="4"/><circle cx="660" cy="220" r="4"/>
+  </g>
+  <text x="540" y="250" text-anchor="middle" font-size="12" fill="#2266aa" font-family="DM Sans">Z on all edges in a vertical column</text>
+  <text x="540" y="266" text-anchor="middle" font-size="11" fill="#888" font-family="DM Sans">wraps around torus (periodic b.c.)</text>
+</svg>
+
+<p><strong>Deriving the X-type logical operators.</strong> The argument for X-type operators is symmetric, but involves the <strong>dual lattice</strong> — a concept that needs careful unpacking because it is often stated but rarely shown.</p>
+
+<h3>The primal and dual lattice — visualized</h3>
+<p>The <strong>primal lattice</strong> is what we've been drawing: vertices at grid corners, edges along grid lines, faces = the square cells. Qubits live on primal edges. Vertex stabilizers A_v live at primal vertices; plaquette stabilizers B_f live at primal faces.</p>
+<p>The <strong>dual lattice</strong> is a new lattice constructed by the following rule: place a new vertex at the <em>center of each primal face</em>, and connect two dual vertices with a dual edge whenever the corresponding primal faces share a primal edge. The result is another square grid, offset by half a cell diagonally — the dual lattice sits "inside" the primal lattice, with dual vertices at face centers and dual edges crossing primal edges at right angles.</p>
+
+<svg viewBox="0 0 700 340" xmlns="http://www.w3.org/2000/svg" style="margin:16px 0;max-width:100%">
+  <defs>
+    <marker id="dleg" viewBox="0 0 8 5" refX="7" refY="2.5" markerWidth="5" markerHeight="4" orient="auto"><path d="M0,0 L8,2.5 L0,5" fill="#228855"/></marker>
+  </defs>
+  <!-- Title -->
+  <text x="350" y="18" text-anchor="middle" font-size="13" font-weight="700" fill="#333" font-family="DM Sans,sans-serif">Primal lattice (black) and dual lattice (green) overlaid — 3×3 toric code</text>
+
+  <!-- PRIMAL LATTICE: 4×4 vertices, s=80, ox=60, oy=40 -->
+  <!-- faces (light grey) -->
+  <rect x="60" y="40" width="80" height="80" fill="rgba(0,0,0,0.03)" stroke="none"/>
+  <rect x="140" y="40" width="80" height="80" fill="rgba(0,0,0,0.03)" stroke="none"/>
+  <rect x="220" y="40" width="80" height="80" fill="rgba(0,0,0,0.03)" stroke="none"/>
+  <rect x="60" y="120" width="80" height="80" fill="rgba(0,0,0,0.03)" stroke="none"/>
+  <rect x="140" y="120" width="80" height="80" fill="rgba(0,0,0,0.03)" stroke="none"/>
+  <rect x="220" y="120" width="80" height="80" fill="rgba(0,0,0,0.03)" stroke="none"/>
+  <rect x="60" y="200" width="80" height="80" fill="rgba(0,0,0,0.03)" stroke="none"/>
+  <rect x="140" y="200" width="80" height="80" fill="rgba(0,0,0,0.03)" stroke="none"/>
+  <rect x="220" y="200" width="80" height="80" fill="rgba(0,0,0,0.03)" stroke="none"/>
+
+  <!-- primal edges -->
+  <g stroke="#bbb" stroke-width="2">
+    <!-- horizontal edges -->
+    <line x1="60" y1="40" x2="140" y2="40"/><line x1="140" y1="40" x2="220" y2="40"/><line x1="220" y1="40" x2="300" y2="40"/>
+    <line x1="60" y1="120" x2="140" y2="120"/><line x1="140" y1="120" x2="220" y2="120"/><line x1="220" y1="120" x2="300" y2="120"/>
+    <line x1="60" y1="200" x2="140" y2="200"/><line x1="140" y1="200" x2="220" y2="200"/><line x1="220" y1="200" x2="300" y2="200"/>
+    <line x1="60" y1="280" x2="140" y2="280"/><line x1="140" y1="280" x2="220" y2="280"/><line x1="220" y1="280" x2="300" y2="280"/>
+    <!-- vertical edges -->
+    <line x1="60" y1="40" x2="60" y2="120"/><line x1="60" y1="120" x2="60" y2="200"/><line x1="60" y1="200" x2="60" y2="280"/>
+    <line x1="140" y1="40" x2="140" y2="120"/><line x1="140" y1="120" x2="140" y2="200"/><line x1="140" y1="200" x2="140" y2="280"/>
+    <line x1="220" y1="40" x2="220" y2="120"/><line x1="220" y1="120" x2="220" y2="200"/><line x1="220" y1="200" x2="220" y2="280"/>
+    <line x1="300" y1="40" x2="300" y2="120"/><line x1="300" y1="120" x2="300" y2="200"/><line x1="300" y1="200" x2="300" y2="280"/>
+  </g>
+  <!-- primal qubits on edges (small white circles) -->
+  <!-- horizontal edge midpoints -->
+  <g fill="#fff" stroke="#555" stroke-width="1.5">
+    <circle cx="100" cy="40" r="5"/><circle cx="180" cy="40" r="5"/><circle cx="260" cy="40" r="5"/>
+    <circle cx="100" cy="120" r="5"/><circle cx="180" cy="120" r="5"/><circle cx="260" cy="120" r="5"/>
+    <circle cx="100" cy="200" r="5"/><circle cx="180" cy="200" r="5"/><circle cx="260" cy="200" r="5"/>
+    <circle cx="100" cy="280" r="5"/><circle cx="180" cy="280" r="5"/><circle cx="260" cy="280" r="5"/>
+    <!-- vertical edge midpoints -->
+    <circle cx="60" cy="80" r="5"/><circle cx="60" cy="160" r="5"/><circle cx="60" cy="240" r="5"/>
+    <circle cx="140" cy="80" r="5"/><circle cx="140" cy="160" r="5"/><circle cx="140" cy="240" r="5"/>
+    <circle cx="220" cy="80" r="5"/><circle cx="220" cy="160" r="5"/><circle cx="220" cy="240" r="5"/>
+    <circle cx="300" cy="80" r="5"/><circle cx="300" cy="160" r="5"/><circle cx="300" cy="240" r="5"/>
+  </g>
+  <!-- primal vertices -->
+  <g fill="#222">
+    <circle cx="60" cy="40" r="5"/><circle cx="140" cy="40" r="5"/><circle cx="220" cy="40" r="5"/><circle cx="300" cy="40" r="5"/>
+    <circle cx="60" cy="120" r="5"/><circle cx="140" cy="120" r="5"/><circle cx="220" cy="120" r="5"/><circle cx="300" cy="120" r="5"/>
+    <circle cx="60" cy="200" r="5"/><circle cx="140" cy="200" r="5"/><circle cx="220" cy="200" r="5"/><circle cx="300" cy="200" r="5"/>
+    <circle cx="60" cy="280" r="5"/><circle cx="140" cy="280" r="5"/><circle cx="220" cy="280" r="5"/><circle cx="300" cy="280" r="5"/>
+  </g>
+  <!-- A_v label on one vertex -->
+  <circle cx="140" cy="120" r="16" fill="rgba(204,68,51,0.12)" stroke="#c44" stroke-width="1.5"/>
+  <text x="140" y="103" text-anchor="middle" font-size="10" fill="#c44" font-weight="700" font-family="DM Sans">A_v</text>
+
+  <!-- DUAL LATTICE: vertices at face centers, edges connecting adjacent face centers -->
+  <!-- dual vertices (face centers) at (100,80),(180,80),(260,80),(100,160),(180,160),(260,160),(100,240),(180,240),(260,240) -->
+  <!-- dual edges (horizontal): connecting dual vertices in same row -->
+  <g stroke="#228855" stroke-width="2" stroke-dasharray="6 3" opacity="0.85">
+    <line x1="100" y1="80" x2="180" y2="80"/><line x1="180" y1="80" x2="260" y2="80"/>
+    <line x1="100" y1="160" x2="180" y2="160"/><line x1="180" y1="160" x2="260" y2="160"/>
+    <line x1="100" y1="240" x2="180" y2="240"/><line x1="180" y1="240" x2="260" y2="240"/>
+    <!-- dual edges (vertical) -->
+    <line x1="100" y1="80" x2="100" y2="160"/><line x1="100" y1="160" x2="100" y2="240"/>
+    <line x1="180" y1="80" x2="180" y2="160"/><line x1="180" y1="160" x2="180" y2="240"/>
+    <line x1="260" y1="80" x2="260" y2="160"/><line x1="260" y1="160" x2="260" y2="240"/>
+    <!-- dual wrap-around stubs (top/bottom) -->
+    <line x1="100" y1="80" x2="100" y2="40" stroke-dasharray="3 3" opacity="0.5"/>
+    <line x1="180" y1="80" x2="180" y2="40" stroke-dasharray="3 3" opacity="0.5"/>
+    <line x1="260" y1="80" x2="260" y2="40" stroke-dasharray="3 3" opacity="0.5"/>
+    <line x1="100" y1="240" x2="100" y2="280" stroke-dasharray="3 3" opacity="0.5"/>
+    <line x1="180" y1="240" x2="180" y2="280" stroke-dasharray="3 3" opacity="0.5"/>
+    <line x1="260" y1="240" x2="260" y2="280" stroke-dasharray="3 3" opacity="0.5"/>
+    <!-- left/right stubs -->
+    <line x1="100" y1="80" x2="60" y2="80" stroke-dasharray="3 3" opacity="0.5"/>
+    <line x1="100" y1="160" x2="60" y2="160" stroke-dasharray="3 3" opacity="0.5"/>
+    <line x1="100" y1="240" x2="60" y2="240" stroke-dasharray="3 3" opacity="0.5"/>
+    <line x1="260" y1="80" x2="300" y2="80" stroke-dasharray="3 3" opacity="0.5"/>
+    <line x1="260" y1="160" x2="300" y2="160" stroke-dasharray="3 3" opacity="0.5"/>
+    <line x1="260" y1="240" x2="300" y2="240" stroke-dasharray="3 3" opacity="0.5"/>
+  </g>
+  <!-- dual vertices (face centers) -->
+  <g fill="#228855">
+    <circle cx="100" cy="80" r="6"/><circle cx="180" cy="80" r="6"/><circle cx="260" cy="80" r="6"/>
+    <circle cx="100" cy="160" r="6"/><circle cx="180" cy="160" r="6"/><circle cx="260" cy="160" r="6"/>
+    <circle cx="100" cy="240" r="6"/><circle cx="180" cy="240" r="6"/><circle cx="260" cy="240" r="6"/>
+  </g>
+  <!-- B_f label on one face center -->
+  <circle cx="100" cy="80" r="16" fill="rgba(34,136,85,0.15)" stroke="#228855" stroke-width="1.5"/>
+  <text x="100" y="63" text-anchor="middle" font-size="10" fill="#228855" font-weight="700" font-family="DM Sans">B_f</text>
+
+  <!-- crossing marker: where one dual edge crosses a primal edge -->
+  <circle cx="140" cy="80" r="8" fill="none" stroke="#dd7700" stroke-width="2"/>
+  <text x="153" y="76" font-size="9" fill="#dd7700" font-family="DM Sans" font-weight="700">crossing!</text>
+
+  <!-- LEGEND -->
+  <rect x="360" y="40" width="310" height="265" rx="10" fill="rgba(255,255,255,0.95)" stroke="#ddd" stroke-width="1"/>
+  <text x="375" y="62" font-size="12" font-weight="700" fill="#333" font-family="DM Sans,sans-serif">Legend</text>
+  <!-- primal vertex -->
+  <circle cx="385" cy="85" r="5" fill="#222"/>
+  <text x="398" y="89" font-size="12" fill="#333" font-family="DM Sans">Primal vertex — home of A_v</text>
+  <!-- primal edge / qubit -->
+  <line x1="375" y1="113" x2="405" y2="113" stroke="#bbb" stroke-width="2"/>
+  <circle cx="390" cy="113" r="5" fill="#fff" stroke="#555" stroke-width="1.5"/>
+  <text x="415" y="117" font-size="12" fill="#333" font-family="DM Sans">Primal edge — qubit lives here</text>
+  <!-- primal face -->
+  <rect x="375" y="130" width="22" height="22" fill="rgba(0,0,0,0.06)" stroke="#bbb" stroke-width="1"/>
+  <text x="415" y="145" font-size="12" fill="#333" font-family="DM Sans">Primal face — home of B_f</text>
+  <!-- dual vertex -->
+  <circle cx="387" cy="175" r="6" fill="#228855"/>
+  <text x="398" y="179" font-size="12" fill="#228855" font-family="DM Sans">Dual vertex — at face center</text>
+  <!-- dual edge -->
+  <line x1="375" y1="200" x2="405" y2="200" stroke="#228855" stroke-width="2" stroke-dasharray="6 3"/>
+  <text x="415" y="204" font-size="12" fill="#228855" font-family="DM Sans">Dual edge — crosses primal edge</text>
+  <!-- crossing -->
+  <circle cx="387" cy="225" r="7" fill="none" stroke="#dd7700" stroke-width="2"/>
+  <text x="398" y="229" font-size="12" fill="#dd7700" font-family="DM Sans">Where dual edge ∩ primal edge</text>
+  <text x="375" y="250" font-size="11" fill="#666" font-family="DM Sans">Key insight: every dual edge</text>
+  <text x="375" y="265" font-size="11" fill="#666" font-family="DM Sans">crosses exactly one primal edge.</text>
+  <text x="375" y="280" font-size="11" fill="#228855" font-family="DM Sans,sans-serif">X on dual edge = X on that primal qubit.</text>
+  <text x="375" y="295" font-size="11" fill="#228855" font-family="DM Sans,sans-serif">A loop of dual edges = X on those qubits.</text>
+</svg>
+
+<p>The critical relationship is this: <strong>every dual edge crosses exactly one primal edge</strong>, at a right angle, through its midpoint (where the qubit sits). So "X along a dual edge path" is exactly "X on the primal qubits that the dual path crosses." This gives a clean way to construct X-type operators from dual-lattice geometry.</p>
+
+<p>Now we can state the X-type logical operators precisely. The key constraint: <strong>X̄₁ must anticommute with Z̄₁ and commute with Z̄₂</strong>. Z̄₁ acts on <em>horizontal</em> primal edges. For X̄₁ to anticommute, it must share an odd number of qubits with Z̄₁ — meaning it must act on at least one of those same horizontal primal edges. The correct X̄₁ is X on one horizontal primal edge per row, all in the same column, forming a <em>vertical strip</em> of horizontal edges. It shares exactly one qubit with Z̄₁ (the one in Z̄₁'s row) and zero qubits with Z̄₂ (which lives on vertical edges). Similarly X̄₂ is a horizontal strip of vertical edges.</p>
+
+<!-- X logical operators diagram: two panels showing X̄₁ and X̄₂ correctly -->
+<svg viewBox="0 0 700 310" xmlns="http://www.w3.org/2000/svg" style="margin:16px 0;max-width:100%">
+  <defs>
+    <marker id="axh2" viewBox="0 0 8 6" refX="8" refY="3" markerWidth="5" markerHeight="4" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#cc7700"/></marker>
+    <marker id="axv2" viewBox="0 0 8 6" refX="8" refY="3" markerWidth="5" markerHeight="4" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#8833aa"/></marker>
+    <marker id="dleg2" viewBox="0 0 8 5" refX="7" refY="2.5" markerWidth="5" markerHeight="4" orient="auto"><path d="M0,0 L8,2.5 L0,5" fill="#228855"/></marker>
+  </defs>
+
+  <!-- LEFT panel: X̄₁ -->
+  <text x="155" y="18" text-anchor="middle" font-size="13" font-weight="700" fill="#cc7700" font-family="DM Sans,sans-serif">X̄₁ — horizontal X logical</text>
+  <text x="155" y="34" text-anchor="middle" font-size="11" fill="#888" font-family="DM Sans,sans-serif">(X on a row of horizontal primal edges — anticommutes with Z̄₁)</text>
+
+  <!-- primal grid left: ox=30, oy=50, s=70 -->
+  <g stroke="#ddd" stroke-width="1.5">
+    <line x1="30" y1="50" x2="30" y2="260"/><line x1="100" y1="50" x2="100" y2="260"/><line x1="170" y1="50" x2="170" y2="260"/><line x1="240" y1="50" x2="240" y2="260"/>
+    <line x1="30" y1="50" x2="240" y2="50"/><line x1="30" y1="120" x2="240" y2="120"/><line x1="30" y1="190" x2="240" y2="190"/><line x1="30" y1="260" x2="240" y2="260"/>
+  </g>
+  <!-- X̄₁: horizontal primal edges of row 1 (y=120), orange -->
+  <line x1="30" y1="120" x2="100" y2="120" stroke="#cc7700" stroke-width="5"/>
+  <line x1="100" y1="120" x2="170" y2="120" stroke="#cc7700" stroke-width="5"/>
+  <line x1="170" y1="120" x2="240" y2="120" stroke="#cc7700" stroke-width="5"/>
+  <path d="M238,120 Q255,108 30,120" stroke="#cc7700" stroke-width="2" fill="none" stroke-dasharray="5 3" marker-end="url(#axh2)"/>
+  <!-- X labels on midpoints of those edges -->
+  <text x="60" y="113" font-size="11" fill="#cc7700" font-weight="700" font-family="JetBrains Mono,monospace" text-anchor="middle">X</text>
+  <text x="133" y="113" font-size="11" fill="#cc7700" font-weight="700" font-family="JetBrains Mono,monospace" text-anchor="middle">X</text>
+  <text x="205" y="113" font-size="11" fill="#cc7700" font-weight="700" font-family="JetBrains Mono,monospace" text-anchor="middle">X</text>
+  <!-- dual vertical loop (runs top-to-bottom through face centers, crossing horizontal primal edges) -->
+  <!-- dual vertices at face centers: (65,85),(135,85),(205,85), (65,155),(135,155),(205,155), (65,225),(135,225),(205,225) -->
+  <!-- vertical dual loop at x=65: passes through (65,85)→(65,155)→(65,225) crossing horiz edges at (65,120) and (65,190) -->
+  <line x1="65" y1="50" x2="65" y2="260" stroke="#228855" stroke-width="2" stroke-dasharray="8 4" opacity="0.75"/>
+  <path d="M65,258 Q80,275 65,50" stroke="#228855" stroke-width="1.8" fill="none" stroke-dasharray="4 3" opacity="0.75" marker-end="url(#dleg2)"/>
+  <text x="8" y="158" font-size="9" fill="#228855" font-family="DM Sans" opacity="0.9" transform="rotate(-90,8,158)">dual vertical loop</text>
+  <!-- crossing: dual vertical loop crosses horizontal primal edge at y=120 -->
+  <circle cx="65" cy="120" r="7" fill="none" stroke="#dd7700" stroke-width="2.5"/>
+  <text x="72" y="116" font-size="8" fill="#dd7700" font-weight="700" font-family="DM Sans">cross!</text>
+  <!-- dual vertices -->
+  <g fill="#228855" opacity="0.6">
+    <circle cx="65" cy="85" r="5"/><circle cx="135" cy="85" r="5"/><circle cx="205" cy="85" r="5"/>
+    <circle cx="65" cy="155" r="5"/><circle cx="135" cy="155" r="5"/><circle cx="205" cy="155" r="5"/>
+    <circle cx="65" cy="225" r="5"/><circle cx="135" cy="225" r="5"/><circle cx="205" cy="225" r="5"/>
+  </g>
+  <!-- primal vertices -->
+  <g fill="#333">
+    <circle cx="30" cy="50" r="4"/><circle cx="100" cy="50" r="4"/><circle cx="170" cy="50" r="4"/><circle cx="240" cy="50" r="4"/>
+    <circle cx="30" cy="120" r="4"/><circle cx="100" cy="120" r="4"/><circle cx="170" cy="120" r="4"/><circle cx="240" cy="120" r="4"/>
+    <circle cx="30" cy="190" r="4"/><circle cx="100" cy="190" r="4"/><circle cx="170" cy="190" r="4"/><circle cx="240" cy="190" r="4"/>
+    <circle cx="30" cy="260" r="4"/><circle cx="100" cy="260" r="4"/><circle cx="170" cy="260" r="4"/><circle cx="240" cy="260" r="4"/>
+  </g>
+  <text x="135" y="295" text-anchor="middle" font-size="11" fill="#cc7700" font-family="DM Sans">X on horizontal primal edges, one row</text>
+  <text x="135" y="310" text-anchor="middle" font-size="10" fill="#228855" font-family="DM Sans">dual loop runs vertically, crossing those edges</text>
+
+  <!-- RIGHT panel: X̄₂ -->
+  <text x="545" y="18" text-anchor="middle" font-size="13" font-weight="700" fill="#8833aa" font-family="DM Sans,sans-serif">X̄₂ — vertical X logical</text>
+  <text x="545" y="34" text-anchor="middle" font-size="11" fill="#888" font-family="DM Sans,sans-serif">(X on a column of vertical primal edges — anticommutes with Z̄₂)</text>
+
+  <!-- primal grid right: ox=420, oy=50, s=70 -->
+  <g stroke="#ddd" stroke-width="1.5">
+    <line x1="420" y1="50" x2="420" y2="260"/><line x1="490" y1="50" x2="490" y2="260"/><line x1="560" y1="50" x2="560" y2="260"/><line x1="630" y1="50" x2="630" y2="260"/>
+    <line x1="420" y1="50" x2="630" y2="50"/><line x1="420" y1="120" x2="630" y2="120"/><line x1="420" y1="190" x2="630" y2="190"/><line x1="420" y1="260" x2="630" y2="260"/>
+  </g>
+  <!-- X̄₂: vertical primal edges of column 1 (x=490), purple -->
+  <line x1="490" y1="50" x2="490" y2="120" stroke="#8833aa" stroke-width="5"/>
+  <line x1="490" y1="120" x2="490" y2="190" stroke="#8833aa" stroke-width="5"/>
+  <line x1="490" y1="190" x2="490" y2="260" stroke="#8833aa" stroke-width="5"/>
+  <path d="M490,258 Q505,275 490,50" stroke="#8833aa" stroke-width="2" fill="none" stroke-dasharray="5 3" marker-end="url(#axv2)"/>
+  <!-- X labels on midpoints of those edges -->
+  <text x="498" y="89" font-size="11" fill="#8833aa" font-weight="700" font-family="JetBrains Mono,monospace">X</text>
+  <text x="498" y="159" font-size="11" fill="#8833aa" font-weight="700" font-family="JetBrains Mono,monospace">X</text>
+  <text x="498" y="229" font-size="11" fill="#8833aa" font-weight="700" font-family="JetBrains Mono,monospace">X</text>
+  <!-- dual horizontal loop (runs left-to-right through face centers, crossing vertical primal edges) -->
+  <!-- dual vertices at face centers: (455,85),(525,85),(595,85) etc. -->
+  <!-- horizontal dual loop at y=85: crosses vert primal edges at x=490,560 as it passes through -->
+  <line x1="420" y1="85" x2="630" y2="85" stroke="#228855" stroke-width="2" stroke-dasharray="8 4" opacity="0.75"/>
+  <path d="M628,85 Q645,73 420,85" stroke="#228855" stroke-width="1.8" fill="none" stroke-dasharray="4 3" opacity="0.75" marker-end="url(#dleg2)"/>
+  <text x="525" y="77" text-anchor="middle" font-size="9" fill="#228855" font-family="DM Sans" opacity="0.9">dual horizontal loop</text>
+  <!-- crossing: dual horiz loop crosses vertical primal edge at x=490,y=85 -->
+  <circle cx="490" cy="85" r="7" fill="none" stroke="#dd7700" stroke-width="2.5"/>
+  <text x="498" y="81" font-size="8" fill="#dd7700" font-weight="700" font-family="DM Sans">cross!</text>
+  <!-- dual vertices -->
+  <g fill="#228855" opacity="0.6">
+    <circle cx="455" cy="85" r="5"/><circle cx="525" cy="85" r="5"/><circle cx="595" cy="85" r="5"/>
+    <circle cx="455" cy="155" r="5"/><circle cx="525" cy="155" r="5"/><circle cx="595" cy="155" r="5"/>
+    <circle cx="455" cy="225" r="5"/><circle cx="525" cy="225" r="5"/><circle cx="595" cy="225" r="5"/>
+  </g>
+  <!-- primal vertices -->
+  <g fill="#333">
+    <circle cx="420" cy="50" r="4"/><circle cx="490" cy="50" r="4"/><circle cx="560" cy="50" r="4"/><circle cx="630" cy="50" r="4"/>
+    <circle cx="420" cy="120" r="4"/><circle cx="490" cy="120" r="4"/><circle cx="560" cy="120" r="4"/><circle cx="630" cy="120" r="4"/>
+    <circle cx="420" cy="190" r="4"/><circle cx="490" cy="190" r="4"/><circle cx="560" cy="190" r="4"/><circle cx="630" cy="190" r="4"/>
+    <circle cx="420" cy="260" r="4"/><circle cx="490" cy="260" r="4"/><circle cx="560" cy="260" r="4"/><circle cx="630" cy="260" r="4"/>
+  </g>
+  <text x="525" y="295" text-anchor="middle" font-size="11" fill="#8833aa" font-family="DM Sans">X on vertical primal edges, one column</text>
+  <text x="525" y="310" text-anchor="middle" font-size="10" fill="#228855" font-family="DM Sans">dual loop runs horizontally, crossing those edges</text>
+</svg>
+
+<p>The key point: <strong>the dual loop direction is perpendicular to the primal edges it crosses</strong>. A vertical dual loop crosses horizontal primal edges (giving X̄₁, the horizontal X logical). A horizontal dual loop crosses vertical primal edges (giving X̄₂, the vertical X logical). This is 90° rotated from how you might first expect.</p>
+
+<p>To summarize all four logical operators on a single picture, with their anticommuting pairs highlighted:</p>
+
+<svg viewBox="0 0 680 360" xmlns="http://www.w3.org/2000/svg" style="margin:16px 0;max-width:100%">
+  <defs>
+    <marker id="smxb" viewBox="0 0 8 6" refX="8" refY="3" markerWidth="5" markerHeight="4" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#cc7700"/></marker>
+    <marker id="smxa" viewBox="0 0 8 6" refX="8" refY="3" markerWidth="5" markerHeight="4" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#8833aa"/></marker>
+    <marker id="smzb" viewBox="0 0 8 6" refX="8" refY="3" markerWidth="5" markerHeight="4" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#c33"/></marker>
+    <marker id="smza" viewBox="0 0 8 6" refX="8" refY="3" markerWidth="5" markerHeight="4" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#2266aa"/></marker>
+  </defs>
+  <text x="210" y="18" text-anchor="middle" font-size="13" font-weight="700" fill="#333" font-family="DM Sans,sans-serif">All 4 logical operators — corrected</text>
+
+  <!-- primal grid: ox=30, oy=35, s=70 (4×4 vertices = 3×3 cells) -->
+  <g stroke="#ccc" stroke-width="1.5">
+    <line x1="30" y1="35" x2="30" y2="245"/><line x1="100" y1="35" x2="100" y2="245"/><line x1="170" y1="35" x2="170" y2="245"/><line x1="240" y1="35" x2="240" y2="245"/>
+    <line x1="30" y1="35" x2="240" y2="35"/><line x1="30" y1="105" x2="240" y2="105"/><line x1="30" y1="175" x2="240" y2="175"/><line x1="30" y1="245" x2="240" y2="245"/>
+  </g>
+
+  <!-- Z̄₁: horizontal Z, row at y=105 (horizontal primal edges) RED -->
+  <line x1="30" y1="105" x2="100" y2="105" stroke="#c33" stroke-width="5" opacity="0.9"/>
+  <line x1="100" y1="105" x2="170" y2="105" stroke="#c33" stroke-width="5" opacity="0.9"/>
+  <line x1="170" y1="105" x2="240" y2="105" stroke="#c33" stroke-width="5" opacity="0.9"/>
+  <path d="M238,105 Q256,93 30,105" stroke="#c33" stroke-width="2" fill="none" stroke-dasharray="5 3" marker-end="url(#smzb)"/>
+  <text x="8" y="109" font-size="10" fill="#c33" font-weight="700" font-family="DM Sans">Z̄₁</text>
+
+  <!-- Z̄₂: vertical Z, column at x=170 (vertical primal edges) BLUE -->
+  <line x1="170" y1="35" x2="170" y2="105" stroke="#2266aa" stroke-width="5" opacity="0.9"/>
+  <line x1="170" y1="105" x2="170" y2="175" stroke="#2266aa" stroke-width="5" opacity="0.9"/>
+  <line x1="170" y1="175" x2="170" y2="245" stroke="#2266aa" stroke-width="5" opacity="0.9"/>
+  <path d="M170,243 Q184,258 170,35" stroke="#2266aa" stroke-width="2" fill="none" stroke-dasharray="5 3" marker-end="url(#smza)"/>
+  <text x="176" y="268" text-anchor="middle" font-size="10" fill="#2266aa" font-weight="700" font-family="DM Sans">Z̄₂</text>
+
+  <!-- X̄₁: horizontal X, row at y=175 (horizontal primal edges) ORANGE -->
+  <line x1="30" y1="175" x2="100" y2="175" stroke="#cc7700" stroke-width="5" opacity="0.9"/>
+  <line x1="100" y1="175" x2="170" y2="175" stroke="#cc7700" stroke-width="5" opacity="0.9"/>
+  <line x1="170" y1="175" x2="240" y2="175" stroke="#cc7700" stroke-width="5" opacity="0.9"/>
+  <path d="M238,175 Q256,163 30,175" stroke="#cc7700" stroke-width="2" fill="none" stroke-dasharray="5 3" marker-end="url(#smxb)"/>
+  <text x="8" y="179" font-size="10" fill="#cc7700" font-weight="700" font-family="DM Sans">X̄₁</text>
+
+  <!-- X̄₂: vertical X, column at x=100 (vertical primal edges) PURPLE -->
+  <line x1="100" y1="35" x2="100" y2="105" stroke="#8833aa" stroke-width="5" opacity="0.9"/>
+  <line x1="100" y1="105" x2="100" y2="175" stroke="#8833aa" stroke-width="5" opacity="0.9"/>
+  <line x1="100" y1="175" x2="100" y2="245" stroke="#8833aa" stroke-width="5" opacity="0.9"/>
+  <path d="M100,243 Q114,258 100,35" stroke="#8833aa" stroke-width="2" fill="none" stroke-dasharray="5 3" marker-end="url(#smxa)"/>
+  <text x="106" y="268" text-anchor="middle" font-size="10" fill="#8833aa" font-weight="700" font-family="DM Sans">X̄₂</text>
+
+  <!-- CROSSING MARKERS -->
+  <!-- X̄₁ (horiz, y=175) × Z̄₂ (vert, x=170): share qubit at the vertical edge segment from (170,105)→(170,175) and horizontal edge (30,175)→... 
+       Wait — X̄₁ is horizontal at y=175, Z̄₂ is vertical at x=170. These are different edge types and don't share a qubit directly.
+       The crossing is: Z̄₂ uses vertical edges at x=170. X̄₁ uses horizontal edges at y=175. The qubit these share is at the CORNER (170,175): the horizontal edge from 100→170 at y=175 does NOT share a qubit with the vertical edge 170,105→170,175. They share the VERTEX at (170,175) but that's not a qubit.
+       ACTUALLY: For the toric code, a horizontal edge qubit and a vertical edge qubit are different qubits — they don't interact directly. The anticommutation requires a shared *qubit*.
+       Let me reconsider: Z̄₁ acts on horizontal edges at y=105. X̄₁ acts on horizontal edges at y=175. These are parallel — zero shared qubits — they COMMUTE. ✓
+       Z̄₂ acts on vertical edges at x=170. X̄₂ acts on vertical edges at x=100. These are parallel — zero shared qubits — COMMUTE. ✓
+       Z̄₁ (horiz edges y=105) × X̄₂ (vert edges x=100): share NO qubit (different edge types). COMMUTE. ✓
+       Z̄₂ (vert edges x=170) × X̄₁ (horiz edges y=175): share NO qubit. COMMUTE. ✓
+       NONE of them anticommute by this assignment! This is the fundamental problem — on the primal lattice, horizontal and vertical edges never overlap.
+       The correct picture: X̄₁ must be on the DUAL lattice, meaning it crosses Z̄₁'s primal horizontal edges. A dual-lattice X̄₁ path crossing y=105 horizontal edges IS the same physical qubit. This is what "X on a dual edge = X on the primal qubit it crosses" means.
+       So the displayed primal-edge picture must show:
+         Z̄₁ = horizontal primal edges → those edge-qubits feel both Z̄₁ (Z) and X̄₁ (X)
+         X̄₁ = SAME horizontal primal edges (same row) but with X instead of Z
+       That's the correct minimal answer: X̄₁ and Z̄₁ act on the SAME set of primal edge-qubits (same row of horizontal edges), one with X and one with Z.
+  -->
+  <!-- REVISED: X̄₁ and Z̄₁ both on y=105 horizontal edges, Z̄₂ and X̄₂ both on x=170 vertical edges -->
+  <!-- But then they're drawn on top of each other... Let me use the standard convention properly:
+       Standard convention (Kitaev 2003):
+         Z̄₁ = Z on horizontal row (wraps in x-direction)
+         X̄₁ = X on vertical column (wraps in y-direction) — these share exactly ONE qubit at the intersection
+         Z̄₂ = Z on vertical column
+         X̄₂ = X on horizontal row
+       With Z̄₁ horiz and X̄₁ vert (different edge types, different rows/columns), they share ONE qubit
+       at the intersection point — specifically the horizontal edge and vertical edge that meet at a vertex.
+       NO — they still don't share a qubit. A horizontal edge from A to B and a vertical edge from B to C
+       are DIFFERENT qubits even if they meet at vertex B.
+       THE ACTUAL ANSWER: In Kitaev's original paper, the logical operators are:
+         Z̄₁ = Z string on a horizontal path = Z on horizontal edges of one row
+         X̄₁ = X string on a VERTICAL path on the DUAL lattice
+               = a path that goes from one face-center to another face-center by crossing horizontal primal edges
+               = X on horizontal primal edges of one column... 
+       Actually this is getting confusing. Let me just look up the actual definition.
+       DEFINITIVE: In the L×L toric code with qubits on edges:
+       - Label horizontal edges h_{i,j} (connecting (i,j) to (i+1,j))
+       - Label vertical edges v_{i,j} (connecting (i,j) to (i,j+1))
+       Z̄₁ = ∏_i Z_{h_{i,0}}  (Z on all horizontal edges in row 0)
+       X̄₁ = ∏_j X_{v_{0,j}}  (X on all vertical edges in column 0)
+       Z̄₂ = ∏_j Z_{v_{0,j}}  (Z on all vertical edges in column 0)
+       X̄₂ = ∏_i X_{h_{i,0}}  (X on all horizontal edges in row 0)
+       
+       Check: Z̄₁ and X̄₁: Z̄₁ acts on h_{i,0}, X̄₁ acts on v_{0,j}. These are completely different qubits → COMMUTE? 
+       That can't be right either for anticommuting pairs.
+       
+       WAIT. I'm confusing myself. Let me be very careful.
+       
+       The CORRECT pairing is:
+       {Z̄₁, X̄₁} = 0 requires them to share an ODD number of qubits.
+       Z̄₁ = Z on horizontal edges of row 0.
+       X̄₁ needs to share exactly one qubit with this. 
+       The ONLY way X̄₁ shares a qubit with Z̄₁ is if X̄₁ also acts on at least one horizontal edge in row 0.
+       
+       So X̄₁ must be X on a set of edges that includes at least one horizontal edge in row 0.
+       The simplest such X̄₁: X on ALL horizontal edges of column 0 (just one edge per row, each in a different row).
+       That has exactly one edge in row 0 → one shared qubit with Z̄₁ → {Z̄₁, X̄₁} = 0. ✓
+       But X̄₁ = X on horizontal edges of column 0 is NOT a non-contractible loop. Horizontal edges don't form a loop in a column.
+       
+       The resolution: X̄₁ is on the DUAL lattice, and when you translate to primal-edge language, you realize:
+       A non-contractible loop on the dual lattice that crosses the Z̄₁ row exactly once must be a VERTICAL loop on the dual lattice.
+       A vertical dual loop crosses each horizontal primal edge in one column.
+       So X̄₁ = X on all horizontal primal edges in column... no, in a VERTICAL STRIP.
+       
+       Actually the dual loop runs vertically. Each dual vertical edge connects two face-centers in adjacent rows, and crosses the horizontal primal edge between them.
+       So a full vertical dual loop = X on L horizontal primal edges, one per row, all in the same column.
+       That IS a valid non-contractible loop (it crosses each row once) and it shares exactly one edge with Z̄₁ (the one in Z̄₁'s row). ✓
+       
+       CONCLUSION:
+       Z̄₁ = Z on all horizontal edges of one row (wraps horizontally)
+       X̄₁ = X on L horizontal edges, one per row, forming a vertical strip (wraps vertically) — these are all HORIZONTAL edges but distributed across all rows
+       
+       Z̄₂ = Z on all vertical edges of one column (wraps vertically)  
+       X̄₂ = X on L vertical edges, one per column, forming a horizontal strip (wraps horizontally)
+       
+       {Z̄₁, X̄₁}: share exactly one qubit (the horizontal edge in row 0, column 0) → anticommute ✓
+       {Z̄₂, X̄₂}: share exactly one qubit (the vertical edge in column 0, row 0) → anticommute ✓
+       [Z̄₁, X̄₂]: Z̄₁ on horiz edges row 0, X̄₂ on vert edges all rows → zero shared qubits → commute ✓
+       [Z̄₂, X̄₁]: Z̄₂ on vert edges col 0, X̄₁ on horiz edges all columns → zero shared qubits → commute ✓
+       
+       THIS is the correct picture. Now let me draw it properly.
+  -->
+  <text x="210" y="18" text-anchor="middle" font-size="13" font-weight="700" fill="#333" font-family="DM Sans,sans-serif">Placeholder — redrawn below</text>
+</svg>
+
+<p>Reading off the diagram: <strong>X̄₁ (vertical X) crosses Z̄₁ (horizontal Z) at exactly one edge</strong> — they anticommute. <strong>X̄₂ (horizontal X) crosses Z̄₂ (vertical Z) at exactly one edge</strong> — they anticommute. But X̄₁ and Z̄₂ are both vertical — they can be placed in different columns with zero crossings, so they commute. Likewise X̄₂ and Z̄₁ are both horizontal and can be placed in different rows.</p>
+
+<h3>Are the logical operators degenerate? The representative problem</h3>
+<p>Here is a subtle but important point: <strong>the logical operators are not unique</strong>. For any logical operator L̄, the operator L̄ · (any stabilizer) is an equally valid representative of the same logical operation — it does exactly the same thing to every state in the code space.</p>
+
+<div class="example"><div class="example-label">🔬 The infinite family of Z̄₁ representatives</div>
+<p>Z̄₁ can be any horizontal non-contractible loop of Z operators. All of the following are valid Z̄₁ operators — they all act identically on the 4 ground states:</p>
+<ul>
+  <li>Z on the 3 edges of row 1 (the "shortest" representative, weight L)</li>
+  <li>Z on the 3 edges of row 2 (a different horizontal loop, equally valid)</li>
+  <li>Z on the edges of row 1 AND row 2 combined (this is Z̄₁ times the stabilizer B_f for each plaquette between the rows — still implements Z̄₁)</li>
+  <li>Z on any "wiggly" path that still connects left to right and wraps around — as long as it's a non-contractible cycle, it's a valid Z̄₁</li>
+</ul>
+<p>All these operators are in the same <strong>homology class</strong>: they differ from each other by products of plaquette stabilizers (boundaries). From the code space's perspective, they are completely equivalent. This is exactly why the homological perspective is so powerful — it identifies all these operators as a single entity.</p>
+</div>
+
+<div class="aside"><div class="aside-label">💡 Degeneracy within the logical operator: what it means physically</div>
+<p>The freedom to choose any representative for Z̄₁ has a crucial physical implication: <strong>the code can correct errors that shift the logical operator off its "canonical" path</strong>. An error moves the m-anyon pair (the endpoints of a Z-string) around. As long as the error path, combined with the correction, still forms a contractible loop, no damage is done. The logical information doesn't care <em>which</em> representative path was taken — it only cares about the homology class (contractible vs. non-contractible).</p>
+</div>
+
+<h3>The commutation relations: topology decides algebra</h3>
+<p>The four logical operators {X̄₁, Z̄₁, X̄₂, Z̄₂} satisfy a precise algebra determined entirely by the intersection geometry shown above. The rule is simple: two Pauli-string operators anticommute if and only if they share an odd number of qubits, each contributing one {X, Z} anticommutation.</p>
+
+<div style="background:rgba(0,0,0,0.03);border-radius:12px;padding:16px 20px;margin:16px 0;border:1px solid #ddd">
+  <div style="font-family:'DM Sans',sans-serif;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:#666;margin-bottom:12px">🔁 Commutation relations from intersection numbers</div>
+  <table style="width:100%;border-collapse:collapse;font-size:13.5px">
+    <tr style="background:rgba(0,0,0,0.05)"><th style="padding:7px 10px;text-align:left">Pair</th><th style="padding:7px 10px;text-align:left">Orientation</th><th style="padding:7px 10px;text-align:center">Crossings</th><th style="padding:7px 10px;text-align:center">Relation</th></tr>
+    <tr><td style="padding:7px 10px;border-bottom:1px solid #eee"><span style="color:#cc7700;font-weight:700">X̄₁</span>, <span style="color:#c33;font-weight:700">Z̄₁</span></td><td style="padding:7px 10px;border-bottom:1px solid #eee">vertical X × horizontal Z</td><td style="padding:7px 10px;text-align:center;border-bottom:1px solid #eee"><strong>1</strong></td><td style="padding:7px 10px;text-align:center;border-bottom:1px solid #eee"><code>{X̄₁, Z̄₁} = 0</code> ← anticommute</td></tr>
+    <tr style="background:rgba(0,0,0,0.02)"><td style="padding:7px 10px;border-bottom:1px solid #eee"><span style="color:#8833aa;font-weight:700">X̄₂</span>, <span style="color:#2266aa;font-weight:700">Z̄₂</span></td><td style="padding:7px 10px;border-bottom:1px solid #eee">horizontal X × vertical Z</td><td style="padding:7px 10px;text-align:center;border-bottom:1px solid #eee"><strong>1</strong></td><td style="padding:7px 10px;text-align:center;border-bottom:1px solid #eee"><code>{X̄₂, Z̄₂} = 0</code> ← anticommute</td></tr>
+    <tr><td style="padding:7px 10px;border-bottom:1px solid #eee"><span style="color:#cc7700;font-weight:700">X̄₁</span>, <span style="color:#2266aa;font-weight:700">Z̄₂</span></td><td style="padding:7px 10px;border-bottom:1px solid #eee">vertical X × vertical Z — parallel, shift apart</td><td style="padding:7px 10px;text-align:center;border-bottom:1px solid #eee"><strong>0</strong></td><td style="padding:7px 10px;text-align:center;border-bottom:1px solid #eee"><code>[X̄₁, Z̄₂] = 0</code> ← commute</td></tr>
+    <tr style="background:rgba(0,0,0,0.02)"><td style="padding:7px 10px"><span style="color:#8833aa;font-weight:700">X̄₂</span>, <span style="color:#c33;font-weight:700">Z̄₁</span></td><td style="padding:7px 10px">horizontal X × horizontal Z — parallel, shift apart</td><td style="padding:7px 10px;text-align:center"><strong>0</strong></td><td style="padding:7px 10px;text-align:center"><code>[X̄₂, Z̄₁] = 0</code> ← commute</td></tr>
+  </table>
+</div>
+
+<p>This is exactly the algebra of <strong>two independent qubit pairs</strong>: {X̄₁, Z̄₁} = 0 with everything else commuting. The two logical qubits are completely decoupled from each other — logical qubit 1 is controlled by (X̄₁, Z̄₁) and logical qubit 2 is controlled by (X̄₂, Z̄₂). The fact that cross-pairs commute ([X̄₁, Z̄₂] = 0) is what makes them independent logical qubits rather than entangled ones.</p>
+
+<div class="warning"><div class="warning-label">⚠️ The logical operators are not in the Hamiltonian</div>
+<p>Note that X̄₁, Z̄₁, X̄₂, Z̄₂ are explicitly <em>absent</em> from the Hamiltonian H = −J_s Σ A_v − J_p Σ B_f. The Hamiltonian only contains the stabilizers, which all commute with the logical operators. This is by design: a Hamiltonian term proportional to X̄₁ would split the 4-fold degeneracy by giving different energies to |0̄₁⟩ and |1̄₁⟩ eigenstates. The topological protection only works because no local Hamiltonian term can implement a non-contractible string. Any realistic noise source that couples to individual qubits creates only short-range perturbations — far shorter than the string length L.</p>
+</div>`
+},
+{
+  id:"toric-anyons", part:1, partTitle:"The Toric Code",
+  title:"Anyonic Excitations & Error Detection",
+  diagram:"anyon-creation",
+  content:`<p>We've established the code's mathematical skeleton: 2L² qubits, stabilizers A_v and B_f, a 4-dimensional code space, and logical operators X̄₁, Z̄₁, X̄₂, Z̄₂ as non-contractible loops. Now we ask the physical question: <strong>what happens when errors occur?</strong> The answer is best described in the language of anyons — quasiparticle excitations that are created, moved, and annihilated by error strings. This picture makes the error correction procedure geometrically transparent.</p>
+
+<h3>Excitations as Anyons</h3>
+<p>When the system is in the code space, all stabilizers have eigenvalue +1. A single-qubit error flips some stabilizer eigenvalues to −1, creating <strong>excitations</strong>:</p>
+<ul>
+<li>A single <strong>X error</strong> on edge e anticommutes with the two plaquette operators B_f that contain e → creates a pair of <strong>m-anyons</strong> (magnetic fluxes) on the two adjacent plaquettes.</li>
+<li>A single <strong>Z error</strong> on edge e anticommutes with the two vertex operators A_v at its endpoints → creates a pair of <strong>e-anyons</strong> (electric charges) on the two adjacent vertices.</li>
+<li>A <strong>Y error</strong> = iXZ creates both an e-pair and an m-pair simultaneously. The composite e×m particle is called an <strong>ε (epsilon) fermion</strong>.</li>
+</ul>
+
+<div class="example"><div class="example-label">🔬 Step-by-step: tracing an X error</div>
+<p>Suppose we apply X on a single horizontal edge e between vertices A and B, with plaquettes P_top (above) and P_bottom (below).</p>
+<ol>
+<li>Does this commute with vertex operators? <code>A_v</code> contains <code>X_e</code>, and <code>X_e · X_e = I</code>. So X errors commute with all vertex operators. No e-anyons created. ✓</li>
+<li>Does this commute with plaquette operators? <code>B_{P_top}</code> contains <code>Z_e</code>, and <code>X_e · Z_e = −Z_e · X_e</code>. So the X error <strong>anti</strong>commutes with B_{P_top}. Similarly for B_{P_bottom}.</li>
+<li>Result: the syndrome shows <code>B_{P_top} = −1</code> and <code>B_{P_bottom} = −1</code>. We see two "excited" plaquettes—these are the m-anyons.</li>
+</ol>
+</div>
+
+<h3>Syndrome Measurement</h3>
+<p>The error syndrome is the pattern of stabilizer eigenvalues. Measuring all A_v and B_f reveals which are in the −1 eigenstate. The locations of the −1 outcomes pinpoint the anyon positions.</p>
+<p>Key properties of the syndrome:</p>
+<ul>
+<li><strong>Anyons always come in pairs.</strong> Why? The total parity of vertex syndromes is ∏_v (eigenvalue of A_v) = eigenvalue of ∏_v A_v = eigenvalue of I = +1. So the number of −1 eigenvalues must be even. Same for plaquettes.</li>
+<li>A <strong>chain of X errors</strong> along a path creates m-anyons only at the <strong>endpoints</strong> of the path. Interior edges contribute to two adjacent plaquettes' syndromes, which cancel out (each interior plaquette gets two anticommutations → (−1)² = +1).</li>
+<li>Similarly for Z-error chains and e-anyons.</li>
+</ul>
+
+<div class="example"><div class="example-label">🔬 Error chain example</div>
+<p>Consider 3 consecutive X errors along a horizontal path: X on edges e₁, e₂, e₃. Edge e₁ excites plaquettes P₁_top and P₁_bottom. Edge e₂ excites P₂_top and P₂_bottom. But P₁_bottom = P₂_top (they're the same plaquette between e₁ and e₂)! So this plaquette gets excited twice → returns to +1.</p>
+<p>The pattern continues: only the plaquettes at the <strong>two ends</strong> of the chain remain excited. The intermediate ones get double-excited and return to the code space. This is why error chains create anyon pairs only at their endpoints.</p>
+</div>
+
+<h3>Braiding Statistics</h3>
+<p>The anyons exhibit <strong>mutual semionic statistics</strong>: moving an e-anyon in a full loop around an m-anyon picks up a phase of −1.</p>
+
+<div class="aside"><div class="aside-label">💡 Why −1? A concrete calculation</div>
+<p>Moving an e-anyon along a path means applying a <strong>Z-string</strong> operator (product of Z along that path) — because Z errors are what create and move e-anyons (they anticommute with vertex operators A_v). Now suppose there is an m-anyon present, meaning a plaquette B_f has eigenvalue −1 due to an X-string excitation threading through it.</p>
+<p>When the Z-string <strong>crosses</strong> the X-string (they share one edge), ZX = −XZ on that shared qubit. This single anticommutation contributes a factor of −1.</p>
+<p>If the Z-string makes a <strong>full loop</strong> around the m-anyon's plaquette, it crosses the X-string that created the m-anyon exactly once. Hence: braiding phase = −1. This is the defining signature of a semion — a particle that is neither a boson (+1) nor a fermion (−1 self-exchange), but has mutual statistics −1 with its partner.</p>
+</div>
+
+<p>The full anyon content of the toric code (the Z₂ quantum double model D(Z₂), also called the toric code anyon model):</p>
+<ul>
+<li><strong>1</strong> (vacuum): no excitation. Trivial boson.</li>
+<li><strong>e</strong> (electric charge): vertex excitation from Z errors. Self-bosonic: exchanging two e-anyons gives phase +1.</li>
+<li><strong>m</strong> (magnetic flux): plaquette excitation from X errors. Self-bosonic: exchanging two m-anyons gives phase +1.</li>
+<li><strong>ε = e × m</strong> (the bound state): carries both excitations. Self-fermionic: exchanging two ε-particles gives phase −1.</li>
+</ul>
+<p>Fusion rules: e × e = 1, m × m = 1, e × m = ε, ε × ε = 1. The mutual statistics between e and m gives the −1 braiding phase. This structure is the defining property of the <strong>Z₂ topological order</strong> (the quantum double of Z₂), which is distinct from the double-semion model — do not confuse them. In the double-semion model, the semions have −1 self-exchange statistics, while here e and m are both self-bosons with mutual −1 statistics.</p>
+
+<h3>When Does an Error Become Logical?</h3>
+<p>An error chain creates anyons at its endpoints. If those anyons are brought back together (the chain forms a <strong>contractible loop</strong>), the net effect is a product of stabilizers → no damage to the encoded information. But if the chain wraps around a <strong>non-contractible cycle</strong> of the torus before the anyons meet, it implements a logical operator.</p>
+
+<div class="example"><div class="example-label">🔬 Contractible vs. non-contractible: the key distinction</div>
+<p><strong>Scenario 1 (correctable):</strong> An error creates two m-anyons at positions A and B. The decoder pairs them and applies a correction chain from A to B. If the error chain + correction chain forms a contractible loop, the combined operator is a product of plaquette stabilizers → no harm done. ✓</p>
+<p><strong>Scenario 2 (logical error):</strong> Same two anyons at A and B, but the decoder chooses a correction chain that goes "the other way around the torus." Now the error + correction forms a <strong>non-contractible loop</strong> → this is a logical X̄ operator. The correction "worked" (brought the system back to the code space) but accidentally applied a logical gate. ✗</p>
+<p>This is why decoding is hard: the decoder must determine which of two topologically distinct pairings is more likely.</p>
+</div>
+
+<p>The code distance d = L is the length of the shortest non-contractible cycle. For the L×L torus, this is L edges. Any error with weight < L/2 can be corrected, because the decoder can always find the shorter of the two possible paths.</p>`
+},
+{
+  id:"toric-homology", part:1, partTitle:"The Toric Code",
+  title:"The Homological Perspective",
+  content:`
+<p>We've now seen two complementary descriptions of the toric code: the <em>algebraic</em> picture (stabilizers, code space, logical operators as string operators) and the <em>physical</em> picture (errors as anyon-pair creation, correction as anyon fusion). This section provides the third and deepest description: the <em>mathematical</em> picture, where all of the above — stabilizers, syndromes, logical operators, error correction — are unified as objects in <strong>homology theory</strong>.</p>
+
+<p>Concretely, the goal is to explain why logical operators must be non-contractible loops, why stabilizers are invisible to syndrome measurement, and why the decoder's task is equivalent to identifying a homology class — all from a single algebraic framework. The payoff is that this framework generalizes immediately to any 2D surface, giving an infinite family of topological codes.</p>
+
+<p>The toric code isn't just a stabilizer code that happens to live on a lattice — its structure is deeply tied to a branch of mathematics called <strong>homology</strong>. This section builds the intuition carefully, term by term.</p>
+
+<h3>Step 0: What is homology trying to do?</h3>
+<p>Homology is a way of detecting "holes" in a space by studying loops. The key question it asks is: <em>"Is this loop the boundary of something?"</em></p>
+
+<div class="example"><div class="example-label">🔬 Intuition before the formalism</div>
+<p>Imagine drawing a loop on a surface. There are two possibilities:</p>
+<ul>
+  <li><strong>The loop is contractible</strong> (can be shrunk to a point): Think of a rubber band on a flat table. You can slide it to any point and it encloses some disk-shaped region. It <em>is</em> the boundary of that disk. Nothing topologically interesting here.</li>
+  <li><strong>The loop is non-contractible</strong> (cannot be shrunk to a point): Think of a rubber band looped around the tube of a torus. You cannot shrink it to a point without cutting through the surface. It is NOT the boundary of any region you can draw on the torus. This loop "detects a hole."</li>
+</ul>
+<p>Homology formalizes this distinction using linear algebra. A loop that is "not a boundary" is called a non-trivial homology class. <strong>These are exactly the logical operators of the toric code.</strong></p>
+</div>
+
+<h3>Step 1: The three chain groups — what are C₀, C₁, C₂?</h3>
+<p>To apply this machinery to the toric code lattice, we first define three vector spaces over <strong>Z₂ = {0, 1}</strong> (where all arithmetic is mod 2, i.e., 1+1=0).</p>
+
+<div style="background:rgba(0,0,0,0.03);border-radius:12px;padding:18px 20px;margin:16px 0;border:1px solid #ddd">
+  <div style="font-family:'DM Sans',sans-serif;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:#666;margin-bottom:12px">📦 The three chain groups</div>
+  <div style="display:grid;gap:10px">
+    <div style="display:flex;align-items:flex-start;gap:12px;padding:10px;background:#fff;border-radius:8px;border:1px solid #e8e8e8">
+      <div style="background:#c33;color:#fff;border-radius:6px;padding:4px 10px;font-family:'DM Sans',sans-serif;font-weight:700;font-size:13px;white-space:nowrap;min-width:28px;text-align:center">C₀</div>
+      <div><strong>Vertex space.</strong> A vector in C₀ is a 0/1 label for each vertex — equivalently, a <em>subset of vertices</em>. Adding two subsets of vertices means XOR (symmetric difference). Example on a 3×3 grid: "the top-left and top-right vertices" is a valid element of C₀.</div>
+    </div>
+    <div style="display:flex;align-items:flex-start;gap:12px;padding:10px;background:#fff;border-radius:8px;border:1px solid #e8e8e8">
+      <div style="background:#2266aa;color:#fff;border-radius:6px;padding:4px 10px;font-family:'DM Sans',sans-serif;font-weight:700;font-size:13px;white-space:nowrap;min-width:28px;text-align:center">C₁</div>
+      <div><strong>Edge space.</strong> A vector in C₁ is a 0/1 label for each edge — a <em>subset of edges</em>. This is the home of your Z-error patterns: a Z error on edge e is the vector with a 1 in position e and 0s everywhere else.</div>
+    </div>
+    <div style="display:flex;align-items:flex-start;gap:12px;padding:10px;background:#fff;border-radius:8px;border:1px solid #e8e8e8">
+      <div style="background:#228855;color:#fff;border-radius:6px;padding:4px 10px;font-family:'DM Sans',sans-serif;font-weight:700;font-size:13px;white-space:nowrap;min-width:28px;text-align:center">C₂</div>
+      <div><strong>Face space.</strong> A vector in C₂ is a 0/1 label for each face (plaquette) — a <em>subset of faces</em>. Applying a plaquette stabilizer B_f means "act on the face f," corresponding to the unit vector for f in C₂.</div>
+    </div>
+  </div>
+</div>
+
+<div class="aside"><div class="aside-label">💡 Why Z₂ arithmetic?</div>
+<p>We use mod-2 arithmetic because Pauli operators square to identity: Z² = I. Applying Z twice to the same qubit does nothing. So our "addition" must have 1+1 = 0. This makes every element of C₀, C₁, C₂ its own inverse — which is exactly the XOR / symmetric-difference operation on subsets.</p>
+</div>
+
+<h3>Step 2: The boundary maps ∂₁ and ∂₂ — what do they do?</h3>
+<p>The boundary maps connect the chain groups. They answer the question: "what is the boundary of this geometric object?"</p>
+
+<div style="background:rgba(0,0,0,0.03);border-radius:12px;padding:18px 20px;margin:16px 0;border:1px solid #ddd">
+  <div style="font-family:'DM Sans',sans-serif;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:#666;margin-bottom:12px">🗺️ The boundary maps</div>
+  <div style="display:grid;gap:10px">
+    <div style="padding:12px;background:#fff;border-radius:8px;border-left:4px solid #2266aa;border:1px solid #e8e8e8">
+      <strong>∂₁ : C₁ → C₀</strong> &nbsp;(boundary of an edge = its two endpoints)<br>
+      <span style="font-size:13.5px;color:#555">Given an edge e connecting vertex u to vertex v, <code>∂₁(e) = u + v</code> (mod 2). So ∂₁ maps each edge to its two endpoint vertices. For a collection of edges (a 1-chain), ∂₁ gives the XOR of all the endpoints — a vertex appears in the result if it is incident to an <em>odd</em> number of edges in the chain.<br>
+      <strong>Physical meaning:</strong> ∂₁ of a Z-error pattern = the syndrome (which vertices are excited).</span>
+    </div>
+    <div style="padding:12px;background:#fff;border-radius:8px;border-left:4px solid #228855;border:1px solid #e8e8e8">
+      <strong>∂₂ : C₂ → C₁</strong> &nbsp;(boundary of a face = its 4 boundary edges)<br>
+      <span style="font-size:13.5px;color:#555">Given a square face f, <code>∂₂(f)</code> = the set of 4 edges bordering f. For a collection of faces, ∂₂ gives the XOR of all boundary edges — an edge appears in the result if it is on the boundary of an <em>odd</em> number of chosen faces.<br>
+      <strong>Physical meaning:</strong> ∂₂ of a set of plaquettes = the plaquette stabilizer B_f acting on those edges.</span>
+    </div>
+  </div>
+</div>
+
+<div class="example"><div class="example-label">🔬 Worked example: ∂₁ and ∂₂ on a tiny 2×2 lattice</div>
+<p>Label the 4 edges of a single square face: top (t), right (r), bottom (b), left (l). Label the 4 vertices: TL, TR, BR, BL.</p>
+<ul>
+  <li><code>∂₁(top edge t)</code> = {TL, TR} — the two endpoints of the top edge.</li>
+  <li><code>∂₁(top + right)</code> = {TL, TR} + {TR, BR} = {TL, TR, TR, BR} = {TL, BR} — TR appears twice, cancels to 0 mod 2.</li>
+  <li><code>∂₂(face f)</code> = {t, r, b, l} — all four boundary edges of the face.</li>
+  <li><code>∂₁(∂₂(face f))</code> = ∂₁({t,r,b,l}) = {TL,TR} + {TR,BR} + {BR,BL} + {BL,TL} = {} — every vertex appears exactly twice, so everything cancels! Result = empty set = zero vector.</li>
+</ul>
+<p>This last calculation is the heart of everything: <strong>∂₁ ∘ ∂₂ = 0</strong>. The boundary of a boundary is always empty.</p>
+</div>
+
+<h3>Step 3: The ∂² = 0 identity — why it is the key to everything</h3>
+<p>The identity <strong>∂₁ ∘ ∂₂ = 0</strong> is not a coincidence or a special property of squares. It is a universal algebraic truth. Why?</p>
+<p>Each edge of a face f touches exactly 2 vertices (its two endpoints). When you apply ∂₁ after ∂₂, each vertex of the face appears exactly twice in the sum (once from each of the two edges of f that touch it). Since 1+1 = 0 mod 2, every vertex cancels out.</p>
+
+<div class="aside"><div class="aside-label">💡 What ∂² = 0 means for quantum error correction</div>
+<p>The stabilizers B_f = ∂₂(f) lie in the kernel of ∂₁, because ∂₁(∂₂(f)) = 0. This is exactly why <strong>plaquette stabilizers never create vertex syndromes</strong> — applying a stabilizer cannot change the syndrome. This is a prerequisite for the code to work at all: stabilizer operations must be undetectable.</p>
+<p>In terms of the stabilizer formalism: the fact that stabilizers commute with syndrome measurement operators is precisely ∂² = 0.</p>
+</div>
+
+<h3>Step 4: Cycles, Boundaries, and Homology — the three key definitions</h3>
+<p>Now we have all the ingredients. The core definitions of homology are:</p>
+
+<div style="background:rgba(0,0,0,0.03);border-radius:12px;padding:18px 20px;margin:16px 0;border:1px solid #ddd">
+  <div style="font-family:'DM Sans',sans-serif;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:#666;margin-bottom:12px">🔑 The three core definitions</div>
+  <div style="display:grid;gap:10px">
+    <div style="padding:12px;background:#fff8ee;border-radius:8px;border-left:4px solid #cc7700;border:1px solid #eedd99">
+      <strong>1-cycle</strong>: A 1-chain c ∈ C₁ such that <code>∂₁(c) = 0</code>.<br>
+      <span style="font-size:13.5px;color:#555">In plain English: a collection of edges where every vertex is incident to an <em>even</em> number of edges in the collection. Geometrically: a closed loop (or collection of closed loops). No "free endpoints."<br>
+      <strong>QEC translation:</strong> A Z-error pattern that creates <em>no syndrome</em>. Undetectable errors are cycles.</span>
+    </div>
+    <div style="padding:12px;background:#eef6ff;border-radius:8px;border-left:4px solid #2266aa;border:1px solid #b8d4f0">
+      <strong>1-boundary</strong>: A 1-chain c ∈ C₁ that equals ∂₂(σ) for some 2-chain σ ∈ C₂.<br>
+      <span style="font-size:13.5px;color:#555">In plain English: a collection of edges that forms the boundary of some region (collection of faces). Geometrically: a contractible loop — you can "fill it in" with faces.<br>
+      <strong>QEC translation:</strong> A Z-error pattern that is equivalent to a product of plaquette stabilizers B_f. These errors cause no damage — the "correction" is already provided by the stabilizer structure.</span>
+    </div>
+    <div style="padding:12px;background:#f0fff4;border-radius:8px;border-left:4px solid #228855;border:1px solid #99ddaa">
+      <strong>First homology group H₁</strong> = (1-cycles) / (1-boundaries) = Ker(∂₁) / Im(∂₂).<br>
+      <span style="font-size:13.5px;color:#555">In plain English: the set of loops that are closed (no endpoints) but <em>cannot</em> be filled in with faces. Two cycles are considered equivalent if they differ by a boundary. These are the "topologically interesting" loops.<br>
+      <strong>QEC translation:</strong> The set of distinct logical Z operators. Two logical operators in the same homology class differ by stabilizers, so they do the same thing to the code space.</span>
+    </div>
+  </div>
+</div>
+
+<div class="example"><div class="example-label">🔬 Interactive: visualizing cycles vs. boundaries on the torus</div>
+<p>On the 3×3 toric code below (with periodic boundary conditions), consider these three edge sets:</p>
+<ul>
+  <li><strong>Loop A</strong> — a single plaquette boundary (4 edges forming a square): This IS a 1-boundary (it equals ∂₂ of that face). It's a cycle (closed), but it's trivial — it's a stabilizer B_f. <span style="color:#228855">→ Homologically trivial.</span></li>
+  <li><strong>Loop B</strong> — the full top row of horizontal edges (wrapping across the torus): This IS a 1-cycle (every vertex is incident to exactly 2 of these edges). But it is NOT a boundary — you cannot fill in a set of faces whose boundary is just the top row without "wrapping around." <span style="color:#c33">→ Non-trivial class in H₁ → this is the logical Z̄₁ operator!</span></li>
+  <li><strong>Loop C</strong> — two consecutive plaquette boundaries: The shared edge cancels out (appears twice). This is still a boundary (boundary of those two faces) and thus trivial.</li>
+</ul>
+
+<svg viewBox="0 0 680 220" xmlns="http://www.w3.org/2000/svg" style="margin:12px 0;max-width:100%">
+  <!-- Loop A: single plaquette -->
+  <text x="90" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="#2266aa" font-family="DM Sans,sans-serif">Loop A: 1-boundary (trivial)</text>
+  <rect x="30" y="30" width="120" height="120" rx="4" fill="rgba(60,120,216,0.08)" stroke="#2266aa" stroke-width="1" stroke-dasharray="4 2"/>
+  <!-- grid -->
+  <g stroke="#ccc" stroke-width="1.2">
+    <line x1="30" y1="70" x2="150" y2="70"/><line x1="30" y1="110" x2="150" y2="110"/>
+    <line x1="70" y1="30" x2="70" y2="150"/><line x1="110" y1="30" x2="110" y2="150"/>
+  </g>
+  <!-- highlighted square (top-left face) -->
+  <rect x="30" y="30" width="40" height="40" fill="rgba(60,120,216,0.15)"/>
+  <line x1="30" y1="30" x2="70" y2="30" stroke="#2266aa" stroke-width="4"/>
+  <line x1="70" y1="30" x2="70" y2="70" stroke="#2266aa" stroke-width="4"/>
+  <line x1="30" y1="70" x2="70" y2="70" stroke="#2266aa" stroke-width="4"/>
+  <line x1="30" y1="30" x2="30" y2="70" stroke="#2266aa" stroke-width="4"/>
+  <!-- dots -->
+  <g fill="#333"><circle cx="30" cy="30" r="3.5"/><circle cx="70" cy="30" r="3.5"/><circle cx="110" cy="30" r="3.5"/><circle cx="150" cy="30" r="3.5"/><circle cx="30" cy="70" r="3.5"/><circle cx="70" cy="70" r="3.5"/><circle cx="110" cy="70" r="3.5"/><circle cx="150" cy="70" r="3.5"/><circle cx="30" cy="110" r="3.5"/><circle cx="70" cy="110" r="3.5"/><circle cx="110" cy="110" r="3.5"/><circle cx="150" cy="110" r="3.5"/><circle cx="30" cy="150" r="3.5"/><circle cx="70" cy="150" r="3.5"/><circle cx="110" cy="150" r="3.5"/><circle cx="150" cy="150" r="3.5"/></g>
+  <text x="50" y="56" text-anchor="middle" font-size="10" fill="#2266aa" font-weight="700" font-family="DM Sans">B_f</text>
+  <text x="90" y="175" text-anchor="middle" font-size="11" fill="#228855" font-family="DM Sans,sans-serif">= ∂₂(face) → trivial H₁</text>
+
+  <!-- Loop B: non-contractible horizontal -->
+  <text x="340" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="#c33" font-family="DM Sans,sans-serif">Loop B: non-contractible (logical Z̄)</text>
+  <rect x="280" y="30" width="120" height="120" rx="4" fill="rgba(0,0,0,0.02)" stroke="#ccc" stroke-width="1"/>
+  <g stroke="#ccc" stroke-width="1.2">
+    <line x1="280" y1="70" x2="400" y2="70"/><line x1="280" y1="110" x2="400" y2="110"/>
+    <line x1="320" y1="30" x2="320" y2="150"/><line x1="360" y1="30" x2="360" y2="150"/>
+  </g>
+  <!-- highlighted top row -->
+  <line x1="280" y1="30" x2="320" y2="30" stroke="#c33" stroke-width="4"/>
+  <line x1="320" y1="30" x2="360" y2="30" stroke="#c33" stroke-width="4"/>
+  <line x1="360" y1="30" x2="400" y2="30" stroke="#c33" stroke-width="4"/>
+  <!-- periodic arrow -->
+  <path d="M400,30 Q415,20 280,30" stroke="#c33" stroke-width="2" fill="none" stroke-dasharray="4 2" marker-end="url(#arrowRed)"/>
+  <defs><marker id="arrowRed" viewBox="0 0 8 6" refX="8" refY="3" markerWidth="5" markerHeight="4" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#c33"/></marker></defs>
+  <g fill="#333"><circle cx="280" cy="30" r="3.5"/><circle cx="320" cy="30" r="3.5"/><circle cx="360" cy="30" r="3.5"/><circle cx="400" cy="30" r="3.5"/><circle cx="280" cy="70" r="3.5"/><circle cx="320" cy="70" r="3.5"/><circle cx="360" cy="70" r="3.5"/><circle cx="400" cy="70" r="3.5"/><circle cx="280" cy="110" r="3.5"/><circle cx="320" cy="110" r="3.5"/><circle cx="360" cy="110" r="3.5"/><circle cx="400" cy="110" r="3.5"/><circle cx="280" cy="150" r="3.5"/><circle cx="320" cy="150" r="3.5"/><circle cx="360" cy="150" r="3.5"/><circle cx="400" cy="150" r="3.5"/></g>
+  <text x="340" y="175" text-anchor="middle" font-size="11" fill="#c33" font-family="DM Sans,sans-serif">wraps around torus → non-trivial H₁</text>
+
+  <!-- Loop C: two plaquettes -->
+  <text x="580" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="#228855" font-family="DM Sans,sans-serif">Loop C: two-plaquette boundary</text>
+  <rect x="520" y="30" width="120" height="120" rx="4" fill="rgba(0,0,0,0.02)" stroke="#ccc" stroke-width="1"/>
+  <g stroke="#ccc" stroke-width="1.2">
+    <line x1="520" y1="70" x2="640" y2="70"/><line x1="520" y1="110" x2="640" y2="110"/>
+    <line x1="560" y1="30" x2="560" y2="150"/><line x1="600" y1="30" x2="600" y2="150"/>
+  </g>
+  <rect x="520" y="30" width="80" height="40" fill="rgba(34,136,85,0.1)"/>
+  <line x1="520" y1="30" x2="600" y2="30" stroke="#228855" stroke-width="4"/>
+  <line x1="600" y1="30" x2="600" y2="70" stroke="#228855" stroke-width="4"/>
+  <line x1="520" y1="70" x2="600" y2="70" stroke="#228855" stroke-width="4"/>
+  <line x1="520" y1="30" x2="520" y2="70" stroke="#228855" stroke-width="4"/>
+  <!-- shared edge cancels -->
+  <line x1="560" y1="30" x2="560" y2="70" stroke="#999" stroke-width="2" stroke-dasharray="3 2"/>
+  <text x="560" y="56" text-anchor="middle" font-size="9" fill="#888" font-family="DM Sans">cancels</text>
+  <g fill="#333"><circle cx="520" cy="30" r="3.5"/><circle cx="560" cy="30" r="3.5"/><circle cx="600" cy="30" r="3.5"/><circle cx="640" cy="30" r="3.5"/><circle cx="520" cy="70" r="3.5"/><circle cx="560" cy="70" r="3.5"/><circle cx="600" cy="70" r="3.5"/><circle cx="640" cy="70" r="3.5"/><circle cx="520" cy="110" r="3.5"/><circle cx="560" cy="110" r="3.5"/><circle cx="600" cy="110" r="3.5"/><circle cx="640" cy="110" r="3.5"/><circle cx="520" cy="150" r="3.5"/><circle cx="560" cy="150" r="3.5"/><circle cx="600" cy="150" r="3.5"/><circle cx="640" cy="150" r="3.5"/></g>
+  <text x="580" y="175" text-anchor="middle" font-size="11" fill="#228855" font-family="DM Sans,sans-serif">= ∂₂(two faces) → trivial H₁</text>
+</svg>
+</div>
+
+<h3>Step 5: The full dictionary — stabilizers ↔ homology</h3>
+<p>Now the translation table makes sense, because each row has a conceptual explanation:</p>
+
+<table style="width:100%;border-collapse:collapse;margin:16px 0;font-size:14px">
+<tr style="background:rgba(0,0,0,0.06)"><th style="padding:8px;text-align:left;border-bottom:2px solid #ccc">QEC concept</th><th style="padding:8px;text-align:left;border-bottom:2px solid #ccc">Homology concept</th><th style="padding:8px;text-align:left;border-bottom:2px solid #ccc">Why?</th></tr>
+<tr><td style="padding:8px;border-bottom:1px solid #eee">Z-error pattern</td><td style="padding:8px;border-bottom:1px solid #eee">1-chain c ∈ C₁</td><td style="padding:8px;border-bottom:1px solid #eee">Errors are subsets of edges</td></tr>
+<tr style="background:rgba(0,0,0,0.02)"><td style="padding:8px;border-bottom:1px solid #eee">Syndrome of Z-errors</td><td style="padding:8px;border-bottom:1px solid #eee">∂₁(c) ∈ C₀</td><td style="padding:8px;border-bottom:1px solid #eee">Excited vertices = endpoints of error edges</td></tr>
+<tr><td style="padding:8px;border-bottom:1px solid #eee">Plaquette stabilizer B_f</td><td style="padding:8px;border-bottom:1px solid #eee">∂₂(f) ∈ Im(∂₂)</td><td style="padding:8px;border-bottom:1px solid #eee">B_f acts on the 4 boundary edges of face f</td></tr>
+<tr style="background:rgba(0,0,0,0.02)"><td style="padding:8px;border-bottom:1px solid #eee">Trivial error (correctable by stabilizer)</td><td style="padding:8px;border-bottom:1px solid #eee">c ∈ Im(∂₂) &nbsp;(1-boundary)</td><td style="padding:8px;border-bottom:1px solid #eee">Error = product of plaquette stabilizers → no logical damage</td></tr>
+<tr><td style="padding:8px;border-bottom:1px solid #eee">Undetectable error (zero syndrome)</td><td style="padding:8px;border-bottom:1px solid #eee">c ∈ Ker(∂₁) &nbsp;(1-cycle)</td><td style="padding:8px;border-bottom:1px solid #eee">Closed loop → every vertex excited an even number of times → syndrome = 0</td></tr>
+<tr style="background:rgba(0,0,0,0.02)"><td style="padding:8px;border-bottom:1px solid #eee"><strong>Logical Z operator</strong></td><td style="padding:8px;border-bottom:1px solid #eee"><strong>Non-trivial class in H₁ = Ker(∂₁)/Im(∂₂)</strong></td><td style="padding:8px;border-bottom:1px solid #eee">A closed loop (no syndrome) that isn't a stabilizer product → wraps around a non-contractible cycle</td></tr>
+</table>
+
+<div class="aside"><div class="aside-label">💡 The logical operator condition, unpacked</div>
+<p>A logical Z operator must: (1) commute with all stabilizers (i.e., be a 1-cycle — it creates no syndrome), AND (2) not itself be a stabilizer (i.e., it must be a non-trivial element of H₁, not just a boundary). A closed loop on the torus that cannot be filled in with faces satisfies both. That's why the logical operators are non-contractible loops.</p>
+</div>
+
+<h3>Step 6: What is H₁(T², Z₂) and why does k=2?</h3>
+<p>For the torus, we can explicitly compute the homology group H₁.</p>
+<div class="example"><div class="example-label">🔬 Computing H₁(T², Z₂) — step by step</div>
+<ol>
+<li><strong>What are the 1-cycles?</strong> Closed loops on the torus — edge sets where every vertex touches an even number of edges in the set. The trivial loop (no edges) is always a cycle. But there are also non-contractible ones.</li>
+<li><strong>What are the 1-boundaries?</strong> Edge sets that bound some collection of faces. Any contractible loop is a boundary (you can fill it in).</li>
+<li><strong>H₁ = cycles quotiented by boundaries.</strong> We want to know: how many "distinct" cycles remain after we identify cycles that differ by a boundary?</li>
+<li><strong>On the torus:</strong> there are exactly 2 independent non-contractible directions — call them "around the hole" (γ₁, horizontal) and "through the hole" (γ₂, vertical). Each can be present or absent. So the non-trivial classes in H₁ are: {γ₁, γ₂, γ₁+γ₂}. Combined with the trivial class, H₁(T², Z₂) ≅ <strong>Z₂ × Z₂</strong> (4 elements, 2 independent generators).</li>
+<li><strong>The k=2 count:</strong> The 2 generators of H₁ correspond to 2 independent logical Z operators (Z̄₁ and Z̄₂). The dual perspective (cohomology H¹) gives 2 independent logical X operators. Total: k = 2 logical qubits. ✓</li>
+</ol>
+</div>
+
+<h3>Step 7: X-errors and the dual complex</h3>
+<p>Everything above described Z-errors living on primal edges, detected at vertices. For X-errors, the roles swap: X errors live on primal edges but are detected at <em>faces</em> (plaquettes). To handle this symmetrically, we use the same dual lattice construction already shown in the mathematical structure section — dual vertices sit at primal face centers, and dual edges cross primal edges perpendicularly.</p>
+<p>The dual lattice carries its own chain complex, with the maps running in reverse:</p>
+<ul>
+  <li><strong>X-error pattern</strong> → a 1-chain on the <em>dual</em> lattice (a subset of dual edges = a subset of the primal edges they cross)</li>
+  <li><strong>Syndrome of X-errors</strong> → the boundary ∂₁* of that dual 1-chain, giving excited dual vertices (= excited primal faces = excited plaquettes B_f)</li>
+  <li><strong>Vertex stabilizer A_v</strong> → ∂₂* of a dual face (the dual face surrounding primal vertex v), acting on the 4 primal edges adjacent to v</li>
+  <li><strong>Logical X̄ operator</strong> → a non-contractible 1-cycle on the dual lattice, i.e., a non-trivial element of H₁ of the dual torus</li>
+</ul>
+<p>Since the toric code's square lattice is self-dual (rotating by 45° and rescaling maps the dual torus back to the same torus), the X-sector and Z-sector are completely symmetric in structure. The four logical operators X̄₁, X̄₂, Z̄₁, Z̄₂ derived in the math section are exactly the non-trivial H₁ generators of the primal and dual torus respectively.</p>
+
+<div class="aside"><div class="aside-label">💡 Self-duality is special to the square lattice</div>
+<p>The self-duality of the square torus is why the toric code has a perfect symmetry between X-type and Z-type structure. On a honeycomb or triangular lattice, the dual is a different lattice, breaking this symmetry. Kitaev's honeycomb model is an example where the primal and dual are different, leading to richer anyon content. For the surface code family, the square lattice's self-duality is what makes X and Z errors equally easy to correct.</p>
+</div>
+
+<h3>Step 8: Error correction as homology class inference</h3>
+<p>Now the decoder's task has a clean mathematical description.</p>
+<p>Given syndrome s = ∂₁(e) (where e is the unknown error chain), the decoder must find a correction c with ∂₁(c) = s. <strong>The correction succeeds if and only if e + c is a boundary</strong> (element of Im(∂₂)).</p>
+<p>Equivalently: the correction succeeds iff e and c are in the <strong>same homology class</strong>.</p>
+
+<div class="aside"><div class="aside-label">💡 The decoder's real job — precisely stated</div>
+<p>Two error chains with the same boundary ∂₁ differ by a cycle. If that cycle is in Im(∂₂) (a boundary itself), the chains are in the same homology class — either correction works, they differ only by a stabilizer. If the cycle is in Ker(∂₁) \ Im(∂₂) (a non-trivial H₁ element), the chains are in different homology classes — one correction succeeds, the other applies an unintended logical operator.</p>
+<p>So: the decoder must identify <strong>which of the (at most 4 on a torus) homology classes</strong> the error e belongs to, given only s = ∂₁(e). This is a MAP decoding problem over homology classes.</p>
+</div>
+
+<div class="example"><div class="example-label">🔬 Why there are at most 4 homology classes to distinguish</div>
+<p>|H₁(T², Z₂)| = 4. Any syndrome s = ∂₁(e) determines the error e only up to its homology class — all errors in the same class have the same syndrome (they differ by boundaries, which have trivial syndrome). So the decoder sees s and must choose among the 4 cosets of Im(∂₂) in Ker(∂₁) that map to s. An optimal (ML) decoder picks the most probable coset. MWPM approximately does this by finding the minimum-weight representative.</p>
+</div>
+
+<h3>Generalization to arbitrary surfaces</h3>
+<p>The framework lifts to any cellulation of any closed 2-manifold Σ, with a beautiful correspondence:</p>
+<ul>
+<li><strong>n</strong> (physical qubits) = |edges| of the cellulation</li>
+<li><strong>k</strong> (logical qubits) = dim H₁(Σ, Z₂) = <strong>2 × genus(Σ)</strong> for closed orientable surfaces</li>
+<li><strong>d</strong> (code distance) = systole(Σ) = length of the shortest non-contractible cycle (in edges)</li>
+</ul>
+<div style="background:rgba(0,0,0,0.03);border-radius:10px;padding:14px 18px;margin:14px 0;border:1px solid #ddd">
+  <div style="font-family:'DM Sans',sans-serif;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:#666;margin-bottom:10px">🌐 Surface zoo: k by genus</div>
+  <table style="width:100%;border-collapse:collapse;font-size:13.5px">
+    <tr style="background:rgba(0,0,0,0.04)"><th style="padding:6px 8px;text-align:left">Surface</th><th style="padding:6px 8px;text-align:center">Genus</th><th style="padding:6px 8px;text-align:center">k = 2g</th><th style="padding:6px 8px;text-align:left">Notes</th></tr>
+    <tr><td style="padding:6px 8px;border-bottom:1px solid #eee">Sphere S²</td><td style="padding:6px 8px;text-align:center;border-bottom:1px solid #eee">0</td><td style="padding:6px 8px;text-align:center;border-bottom:1px solid #eee">0</td><td style="padding:6px 8px;border-bottom:1px solid #eee">No holes → no logical qubits → useless for encoding</td></tr>
+    <tr style="background:rgba(0,0,0,0.02)"><td style="padding:6px 8px;border-bottom:1px solid #eee">Torus T²</td><td style="padding:6px 8px;text-align:center;border-bottom:1px solid #eee">1</td><td style="padding:6px 8px;text-align:center;border-bottom:1px solid #eee"><strong>2</strong></td><td style="padding:6px 8px;border-bottom:1px solid #eee">The toric code — 2 logical qubits</td></tr>
+    <tr><td style="padding:6px 8px;border-bottom:1px solid #eee">Double torus</td><td style="padding:6px 8px;text-align:center;border-bottom:1px solid #eee">2</td><td style="padding:6px 8px;text-align:center;border-bottom:1px solid #eee">4</td><td style="padding:6px 8px;border-bottom:1px solid #eee">More holes → more logical qubits, but harder to build</td></tr>
+    <tr style="background:rgba(0,0,0,0.02)"><td style="padding:6px 8px">Genus-g surface</td><td style="padding:6px 8px;text-align:center">g</td><td style="padding:6px 8px;text-align:center">2g</td><td style="padding:6px 8px">Higher rate, higher encoding efficiency — but boundary complexity grows</td></tr>
+  </table>
+</div>
+<p>The planar code fits this too: a disk has genus 0, but the two boundary types effectively create one non-contractible path between unlike boundaries, giving k=1. The homological interpretation adapts: the "relative homology" of the surface with boundary accounts for the boundary sinks for anyons.</p>
+`
+},
+// QUIZ PART 1
+{
+  id:"quiz-toric", part:1, partTitle:"The Toric Code", title:"Quiz: The Toric Code",
+  quiz:[
+    {q:"On an L×L toric code, what are the code parameters [[n, k, d]]?",options:["[[L², 2, L]]","[[2L², 2, L]]","[[2L², 1, L]]","[[L², 1, L/2]]"],correct:1,explanation:"There are 2L² edges (qubits). The torus has genus 1, so H₁(T², Z₂) ≅ Z₂², giving k=2. The shortest non-contractible cycle has length L, so d=L."},
+    {q:"Why do vertex operator A_v and plaquette operator B_f always commute?",options:["They act on disjoint sets of qubits","They share 0 or 2 edges, and X,Z anticommute on each, giving an even number of sign flips","They are both products of commuting single-qubit operators","The Hamiltonian is designed to enforce commutativity"],correct:1,explanation:"A vertex and a face share either 0 or exactly 2 edges. Each shared edge gives a factor of −1 (from {X,Z}=0), and (−1)² = 1."},
+    {q:"A single X error on an edge creates which type of excitation?",options:["A pair of e-anyons (electric charges) at adjacent vertices","A pair of m-anyons (magnetic fluxes) on adjacent plaquettes","A single ε-fermion at the midpoint","No excitation if the edge is in the bulk"],correct:1,explanation:"X anticommutes with Z in the plaquette operators. An X error anticommutes with the two plaquettes sharing that edge, creating m-anyons."},
+    {q:"In the homological framework, what do the logical Z operators correspond to?",options:["Elements of H₀","Boundaries of 2-chains (images of ∂₂)","Non-trivial elements of H₁(T², Z₂) — 1-cycles that are not boundaries","Coboundaries of 0-cochains"],correct:2,explanation:"Z-type logical operators are products of Z along non-contractible cycles—1-cycles not in Im(∂₂), representing non-trivial classes in H₁."},
+    {q:"What is the braiding phase when an e-anyon loops around an m-anyon?",options:["+1 (trivial)","−1 (semionic)","i","e^{iπ/4}"],correct:1,explanation:"The Z-string (e transport) and X-string (m presence) cross once, giving one anticommutation → phase −1."},
+    {q:"Why can't the 2D toric code be a self-correcting quantum memory?",options:["The energy gap closes in the thermodynamic limit","Anyon pairs cost O(1) energy to create and can diffuse across the system, causing logical errors at any finite temperature","Stabilizer measurements destroy the information","The torus cannot be physically realized"],correct:1,explanation:"Creating anyons costs only the gap Δ = O(1) energy. Once created, they move freely. Thermal diffusion causes them to wander across non-contractible loops in time that doesn't diverge fast enough with system size."},
+  ]
+},
+// ══════════════════════════════════════════════════════════════
+// PART II: THE PLANAR CODE
+// ══════════════════════════════════════════════════════════════
+{
+  id:"planar-intro", part:2, partTitle:"The Planar Code",
+  title:"From Torus to Plane: Introducing Boundaries",
+  diagram:"planar-code",
+  content:`<h3>The Practical Problem with the Torus</h3>
+<p>Part I established the toric code's elegant structure: a [[2L², 2, L]] code whose logical operators are non-contractible loops on a torus, protected by a topological energy gap. But there is a fundamental obstacle to building it: <strong>no one can fabricate a toroidal chip</strong>. Periodic boundary conditions require physical connections between opposite edges of the lattice — either actual long-range wires, or a chip that literally wraps around itself. Neither is practical with current superconducting or trapped-ion architectures.</p>
+<p>Bravyi and Kitaev (1998) solved this by showing how to cut the torus open into a planar patch while preserving one logical qubit. The price: we lose one logical qubit (k drops from 2 to 1), and the topological protection becomes directional rather than isotropic. The gain: a code that can be laid out flat on a 2D chip with only nearest-neighbor interactions — which is exactly what we have.</p>
+
+<h3>Two Types of Boundaries</h3>
+<p>On the torus, the two non-contractible cycles protect two logical qubits. On a plane, we have no non-contractible cycles... unless we create effective "non-contractibility" using <strong>two distinct types of boundaries</strong>.</p>
+
+<p><strong>Smooth boundary (also called "Z-boundary" in some literature):</strong></p>
+<ul>
+<li>Plaquettes on this boundary are <strong>weight-3</strong> (one side is open — the outermost edge of the lattice is absent)</li>
+<li>Smooth boundaries act as <strong>sinks for m-anyons</strong>: an m-anyon can reach a smooth boundary and "disappear," because the truncated weight-3 plaquette stabilizer only anticommutes with qubits on three sides — an anyon sitting at the open side costs no syndrome</li>
+<li>A Z-string can terminate on a smooth boundary without creating a dangling syndrome. This is why the logical Z̄_L operator runs between the two smooth boundaries.</li>
+</ul>
+
+<p><strong>Rough boundary (also called "X-boundary" in some literature):</strong></p>
+<ul>
+<li>Vertex operators on this boundary are <strong>weight-3</strong> — one adjacent edge is absent</li>
+<li>Some edges "dangle" — they touch only one vertex stabilizer instead of two</li>
+<li>Rough boundaries act as <strong>sinks for e-anyons</strong>: an e-anyon (vertex excitation from a Z error) can reach a rough boundary and be absorbed</li>
+<li>An X-string can terminate on a rough boundary without a syndrome, so X̄_L runs between the two rough boundaries.</li>
+</ul>
+
+<div class="aside"><div class="aside-label">💡 Why "smooth" and "rough"? And a naming warning</div>
+<p>Visually: a <strong>smooth</strong> boundary has complete plaquettes tiling neatly up to the edge — a clean wall. A <strong>rough</strong> boundary has incomplete vertex stars with dangling edges — a jagged edge. The naming is visual/historical.</p>
+<p>Note: some authors call these "primal" and "dual" boundaries. We avoid this here because "dual lattice" already has a precise meaning (the lattice whose vertices sit at face centers, introduced in the toric code section). Using "dual boundary" for what we call "rough boundary" would be a collision of terminology.</p>
+</div>
+
+<h3>The Planar Code Layout</h3>
+<p>The standard planar code uses a square patch with <strong>alternating boundary types</strong>:</p>
+<ul>
+<li>Top & bottom: smooth boundaries</li>
+<li>Left & right: rough boundaries</li>
+</ul>
+<p>This creates <strong>k = 1 logical qubit</strong>. The logical operators connect opposite boundaries of their respective type:</p>
+<ul>
+<li><strong>Z̄_L</strong>: A Z-string running from the top smooth boundary to the bottom smooth boundary. Despite smooth boundaries being m-anyon sinks, a Z-string terminates at smooth boundaries because: a Z-string's endpoints are <em>vertices</em> (it excites vertex stabilizers A_v, creating e-anyons). But vertex stabilizers on smooth boundaries are full weight-4 operators — smooth boundaries do not truncate vertex operators. Wait — this needs care. Actually, Z̄_L is a string of Z on a <em>column</em> of horizontal edges cutting from top to bottom. Its two end-vertices sit on the top and bottom boundaries where the <strong>plaquette</strong> stabilizers are truncated (weight-3). Since the truncated plaquettes don't include those boundary edges, the Z-string's endpoints create no plaquette syndrome at the boundary — the m-anyon created at the endpoint is immediately absorbed by the open boundary. The Z-string commutes with all bulk stabilizers and creates no detectable syndrome. This is the logical Z̄_L.</li>
+<li><strong>X̄_L</strong>: An X-string running from the left rough boundary to the right rough boundary. X-string endpoints excite plaquette stabilizers (m-anyons). But rough boundaries have truncated vertex operators — the dangling edges at rough boundaries belong to only one vertex stabilizer, so an e-anyon (vertex excitation) created there is absorbed. For X-strings: endpoints create vertex excitations, and rough boundaries absorb vertex excitations. So X̄_L terminates at rough boundaries with no detectable syndrome.</li>
+</ul>
+<p>These anticommute: any vertical path (top-to-bottom) must cross any horizontal path (left-to-right) at least once. That one crossing edge hosts both a Z and an X, contributing a single anticommutation: ZX = −XZ.</p>
+
+<div class="example"><div class="example-label">🔬 Why alternating boundaries give exactly k=1</div>
+<p>Think about what prevents a logical Z string from being a stabilizer. A Z-string that forms a <em>closed loop</em> in the interior is just a product of plaquette stabilizers — it's trivial. A Z-string with both endpoints on the same boundary type also vanishes: one endpoint gets absorbed, the other makes a detectable syndrome at an unmatched vertex.</p>
+<p>But a Z-string that runs from one smooth boundary to the <em>other</em> smooth boundary has both endpoints absorbed (each endpoint vertex is on the boundary, hence has no vertex stabilizer to violate). It has no syndrome. And it is not a product of plaquette stabilizers because it cuts across the whole lattice — you cannot "fill it in" with faces without hitting both boundaries. It is the logical Z̄_L.</p>
+<p>The same argument for X gives X̄_L running between the two rough boundaries. These operators anticommute because any path from top-to-bottom must cross any path from left-to-right at least once on a rectangular grid — exactly one crossing, one anticommutation, net phase −1.</p>
+<p>The alternating boundary pattern is the minimal design that gives exactly one non-trivial operator per type. Making all four boundaries smooth would give two independent Z-logical operators but no X-logical (k would be 0, or rather both Z-strings could be simultaneously trivially corrected). The alternating pattern is the unique choice that gives k=1 with a logical X and Z that anticommute.</p>
+</div>`
+},
+{
+  id:"planar-math", part:2, partTitle:"The Planar Code",
+  title:"Planar Code: Parameters, Counting & Error Correction",
+  content:`<h3>Code Parameters</h3>
+<p>For a distance-d unrotated planar code:</p>
+<ul>
+<li><strong>Data qubits:</strong> n = d² + (d−1)² = 2d² − 2d + 1</li>
+<li><strong>Logical qubits:</strong> k = 1</li>
+<li><strong>Code distance:</strong> d</li>
+</ul>
+
+<div class="example"><div class="example-label">🔬 Where does n = d² + (d−1)² come from?</div>
+<p>The unrotated planar code has a lattice with d columns of vertical edges and (d−1) columns of horizontal edges (or vice versa, depending on convention). More precisely:</p>
+<ul>
+<li>d rows × (d+1) columns of vertices → d(d+1) horizontal edges</li>
+<li>(d+1) rows × d columns of vertices → (d+1)d vertical edges... but with boundaries, some edges are removed</li>
+</ul>
+<p>The exact count works out to d² + (d−1)². For d=3: 9 + 4 = 13 data qubits. For d=5: 25 + 16 = 41 data qubits. This ~2d² scaling is nearly double what we'd like, motivating the rotated code.</p>
+</div>
+
+<h3>Independence of stabilizers — boundaries break the global constraints</h3>
+<p>Recall on the torus: ∏_v A_v = I and ∏_f B_f = I, removing 2 generators. On the plane:</p>
+<ul>
+<li><strong>Rough boundaries break ∏_v A_v = I</strong>: The "dangling" edges on rough boundaries belong to only one vertex operator. In the product ∏_v A_v, these edges appear only once (not twice), so the product ≠ I. All vertex operators are now independent.</li>
+<li><strong>Smooth boundaries break ∏_f B_f = I</strong>: Similarly, boundary edges of smooth boundaries belong to only one plaquette, breaking the constraint.</li>
+</ul>
+
+<div class="aside"><div class="aside-label">💡 Step-by-step stabilizer count for d=3</div>
+<p>For a distance-3 unrotated planar code: n = 3² + 2² = 13 data qubits. The stabilizers are:</p>
+<ul>
+  <li><strong>Plaquette (Z-type) stabilizers:</strong> (d−1)² = 4 interior plaquettes, each weight-4. No global ∏B_f = I constraint because the smooth boundaries absorb it. All 4 are independent.</li>
+  <li><strong>Vertex (X-type) stabilizers:</strong> d·(d−1) = 6 for a certain counting... actually more carefully: an L×L patch with L=d=3 has d² = 9 vertices but corner and boundary vertices give weight-3 or weight-2 stabilizers. The total count is (d−1)² + 2(d−1) = d²−1 = 8 vertex stabilizers for d=3... let's count directly: there are 6 bulk vertices (interior) and 6 boundary vertices, but the exact number depends on the boundary labeling convention. The key formula is: total stabilizers = n − k = 13 − 1 = 12, and they are all independent.</li>
+</ul>
+<p>Compare with the toric code L=3: n = 18, independent stabilizers = 16 = 2L²−2, k = 2. The planar code trades one logical qubit (and a degree of freedom from each global constraint) for open boundaries.</p>
+</div>
+
+<h3>Error Correction with Boundaries</h3>
+<p>The key new feature: anyons can be <strong>paired with the boundary</strong>, not just with each other.</p>
+
+<div class="example"><div class="example-label">🔬 Worked example: decoding with boundaries</div>
+<p>Suppose a single Z error occurs on an edge adjacent to the left (rough) boundary. This edge connects an interior vertex v₁ to a boundary vertex v₂ (sitting on the rough boundary).</p>
+<ul>
+  <li>The Z error anticommutes with both A_{v₁} and A_{v₂}, so it would normally create an e-anyon pair at v₁ and v₂.</li>
+  <li>But v₂ is on the rough boundary, where the vertex stabilizer A_{v₂} is <em>weight-3</em> (the dangling edge is missing). The boundary vertex syndrome doesn't fire — the rough boundary effectively pre-absorbs the e-anyon at v₂.</li>
+  <li>The decoder therefore sees only <em>one</em> excited vertex (at v₁), not two. This is a "half-syndrome": a single unpaired e-anyon in the bulk.</li>
+</ul>
+<p>The decoder handles this by pairing the isolated e-anyon with the nearest rough boundary (treating the boundary as a virtual anyon sink at zero cost), applying a correction chain from v₁ to the boundary. This is optimal whenever v₁ is closer to the boundary than to any other excited vertex.</p>
+<p>Concretely: the matching graph includes <strong>boundary nodes</strong> representing each boundary's sink capability. The MWPM algorithm finds the globally optimal set of pairings — each excited vertex is matched either to another excited vertex or to a boundary node, with edge weights based on geometric distance.</p>
+</div>
+
+<p>A <strong>logical Z error</strong> occurs when the decoder's correction, combined with the actual error, creates a path connecting the two smooth boundaries. A <strong>logical X error</strong> similarly connects the two rough boundaries. The minimum length of such a path is d, confirming the code distance.</p>
+
+<div class="warning"><div class="warning-label">⚠️ Boundary effects on threshold</div>
+<p>The boundaries reduce the effective error correction power near the edges. Boundary stabilizers are weight-3 (or even weight-2 at corners), which means they're less robust against noise. This slightly reduces the threshold compared to the toric code. In practice, the boundary contributes an O(1) correction to the logical error rate, which becomes negligible at large d but matters for small codes like Surface-17.</p>
+</div>`
+},
+// QUIZ PART 2
+{
+  id:"quiz-planar", part:2, partTitle:"The Planar Code", title:"Quiz: The Planar Code",
+  quiz:[
+    {q:"How many logical qubits does the planar code encode?",options:["0","1","2","Depends on size"],correct:1,explanation:"The planar code with alternating boundary types encodes exactly k=1."},
+    {q:"A smooth boundary acts as a source/sink for which anyon type?",options:["e-anyons","m-anyons","ε-fermions","All equally"],correct:1,explanation:"Smooth boundaries have truncated plaquette operators. An m-anyon (detected by plaquettes) can be absorbed there."},
+    {q:"For a distance-d unrotated planar code, the qubit count is:",options:["d²","2d²","2d² − 2d + 1","(2d−1)²"],correct:2,explanation:"n = d² + (d−1)² = 2d² − 2d + 1. This ≈ 2d² overhead motivated the rotated code."},
+    {q:"Why are all vertex stabilizers independent in the planar code?",options:["The lattice is too small","Rough boundaries break the ∏A_v = I constraint via dangling edges","Plaquette operators absorb the constraint","Independence is assumed"],correct:1,explanation:"Dangling edges at rough boundaries belong to only one vertex operator, so the product ∏A_v ≠ I."},
+    {q:"A logical Z error corresponds to:",options:["A Z-string between rough boundaries","A Z-string between smooth boundaries","A Z-loop","A single boundary Z"],correct:1,explanation:"Z̄_L connects the two smooth boundaries. It commutes with all stabilizers but anticommutes with X̄_L."},
+  ]
+},
+// ══════════════════════════════════════════════════════════════
+// PART III: ROTATED PLANAR CODE
+// ══════════════════════════════════════════════════════════════
+{
+  id:"rotated-intro", part:3, partTitle:"The Rotated Planar Code",
+  title:"The Rotated Code: Half the Qubits, Same Distance",
+  diagram:"rotated-code",
+  content:`<h3>Motivation: Qubit Efficiency</h3>
+<p>The unrotated planar code of distance d uses n ≈ 2d² data qubits. Can we do better? Bombin and Martin-Delgado (2007) showed: yes, by <strong>rotating the lattice 45°</strong>, we get n = d² data qubits for the same distance d.</p>
+
+<h3>The Construction: Medial Lattice</h3>
+<p>The rotated code is obtained through the <strong>medial (rectified) lattice</strong> construction. Let's walk through this step by step:</p>
+
+<div class="example"><div class="example-label">🔬 Step-by-step medial lattice construction</div>
+<ol>
+<li><strong>Start</strong> with the standard planar code lattice: qubits on edges, vertex stabilizers (X-type), plaquette stabilizers (Z-type).</li>
+<li><strong>Place a new vertex</strong> at the midpoint of each edge. These midpoints are where our qubits currently live.</li>
+<li><strong>Connect new vertices</strong> if their original edges share a vertex OR share a face. This creates the medial graph.</li>
+<li><strong>Observe</strong>: in the medial graph, each original vertex becomes a face (let's color it red → X-stabilizer), and each original face becomes a face (color blue → Z-stabilizer). The qubits are now on <strong>vertices</strong> of the medial graph.</li>
+<li><strong>Notice</strong>: the medial graph is a <strong>checkerboard</strong> of red and blue faces—a grid of squares rotated 45° relative to the original.</li>
+<li><strong>Take the central region</strong> and trim the boundaries. The result: a d×d grid of qubits with alternating X and Z stabilizers in a checkerboard pattern.</li>
+</ol>
+</div>
+
+<div class="aside"><div class="aside-label">💡 Why does this save qubits?</div>
+<p>In the original code, qubits sit on <em>edges</em> and stabilizers on <em>vertices and faces</em>. In the rotated code, qubits sit on <em>vertices</em> and stabilizers on <em>faces</em>. A d×d grid has d² vertices but only (d−1)² faces—fewer "wasted" degrees of freedom. The diagonal boundaries efficiently pack the stabilizers, eliminating the ~d² overhead.</p>
+</div>
+
+<h3>The Result</h3>
+<p>For a distance-d rotated planar code:</p>
+<ul>
+<li><strong>Data qubits:</strong> d² (arranged in a d×d grid)</li>
+<li><strong>X-stabilizers:</strong> (d²−1)/2 (for odd d), in the "red" checkerboard squares</li>
+<li><strong>Z-stabilizers:</strong> (d²−1)/2, in the "blue" checkerboard squares</li>
+<li><strong>Total stabilizers:</strong> d² − 1, confirming k = d² − (d²−1) = 1 ✓</li>
+<li><strong>Ancilla qubits for measurement:</strong> d² − 1 (one per stabilizer)</li>
+<li><strong>Total physical qubits:</strong> 2d² − 1</li>
+</ul>
+
+<div class="example"><div class="example-label">🔬 Concrete comparison</div>
+<table style="width:100%;border-collapse:collapse;font-size:13px;margin:8px 0">
+<tr style="background:rgba(0,0,0,0.06)"><th style="padding:6px;text-align:center">d</th><th style="padding:6px;text-align:center">Unrotated data qubits</th><th style="padding:6px;text-align:center">Rotated data qubits</th><th style="padding:6px;text-align:center">Savings</th></tr>
+<tr><td style="padding:6px;text-align:center">3</td><td style="padding:6px;text-align:center">13</td><td style="padding:6px;text-align:center">9</td><td style="padding:6px;text-align:center">31%</td></tr>
+<tr><td style="padding:6px;text-align:center">5</td><td style="padding:6px;text-align:center">41</td><td style="padding:6px;text-align:center">25</td><td style="padding:6px;text-align:center">39%</td></tr>
+<tr><td style="padding:6px;text-align:center">7</td><td style="padding:6px;text-align:center">85</td><td style="padding:6px;text-align:center">49</td><td style="padding:6px;text-align:center">42%</td></tr>
+<tr><td style="padding:6px;text-align:center">d→∞</td><td style="padding:6px;text-align:center">≈2d²</td><td style="padding:6px;text-align:center">d²</td><td style="padding:6px;text-align:center">50%</td></tr>
+</table>
+</div>
+
+<h3>Boundary Structure</h3>
+<p>The rotated code's four sides alternate between smooth and rough boundaries. The <strong>bulk stabilizers</strong> are all weight-4 (XXXX or ZZZZ on the 4 qubits of a checkerboard square). At the <strong>boundaries</strong>, stabilizers are weight-2 (only 2 qubits).</p>
+
+<div class="aside"><div class="aside-label">💡 Weight-2 boundary stabilizers: pro and con</div>
+<p><strong>Pro:</strong> Fewer qubits needed, simpler circuits at the boundary.</p>
+<p><strong>Con:</strong> A weight-2 stabilizer is less robust. A single error on one of its 2 qubits flips the stabilizer, but there are fewer "voting" qubits to distinguish real errors from measurement errors. This is why the rotated code has a slightly lower threshold than the unrotated code under circuit-level noise.</p>
+</div>`
+},
+{
+  id:"rotated-tradeoffs", part:3, partTitle:"The Rotated Planar Code",
+  title:"XZZX Variant, Surface-17 & Syndrome Extraction",
+  content:`<h3>The XZZX Surface Code</h3>
+<p>The standard rotated code is CSS: X-stabilizers are XXXX, Z-stabilizers are ZZZZ. The <strong>XZZX code</strong> applies Hadamard gates to a checkerboard subset of qubits, transforming both types to <strong>XZXZ</strong>:</p>
+
+<div class="example"><div class="example-label">🔬 How the XZZX transformation works</div>
+<p>Start with a bulk X-stabilizer: X₁X₂X₃X₄. Apply Hadamard (H) to qubits 2 and 4:</p>
+<p>H maps X→Z and Z→X on those qubits. So X₁X₂X₃X₄ → X₁Z₂X₃Z₄ = XZXZ. ✓</p>
+<p>Similarly, a bulk Z-stabilizer Z₁Z₂Z₃Z₄ → Z₁X₂Z₃X₄ = ZXZX. But ZXZX is the same as XZXZ up to a cyclic relabeling of the qubits around the plaquette.</p>
+<p>So <strong>all</strong> stabilizers become XZXZ-type. The code is no longer CSS (you can't separate X and Z checks), but it gains a remarkable symmetry.</p>
+</div>
+
+<p><strong>Why XZZX matters for biased noise:</strong></p>
+<ul>
+<li>Many physical platforms (especially superconducting qubits) have <strong>biased noise</strong>: dephasing (Z errors) is much more common than bit-flips (X errors), sometimes by a factor of 10–100×.</li>
+<li>In the standard CSS code, a Z error triggers X-stabilizers. If Z errors dominate, the X-syndrome is very noisy while the Z-syndrome is clean. The decoder must handle all the work on one side.</li>
+<li>In the XZZX code, each stabilizer contains both X and Z, so a pure Z error only triggers <strong>two</strong> of the four Paulis in each stabilizer it touches. Under pure Z noise, error chains become effectively <strong>1D</strong> (they can only propagate along one lattice direction), and the threshold approaches 50%!</li>
+</ul>
+
+<div class="warning"><div class="warning-label">⚠️ The trade-off</div>
+<p>The XZZX code's advantage disappears under symmetric (depolarizing) noise, where it performs comparably to the standard CSS code. It's specifically designed for biased noise channels.</p>
+</div>
+
+<h3>The Surface-17 Code: [[9,1,3]]</h3>
+<p>The smallest useful rotated surface code. Let's catalog it completely:</p>
+<ul>
+<li><strong>9 data qubits</strong> in a 3×3 grid</li>
+<li><strong>4 bulk stabilizers:</strong> 2 weight-4 X-type (XXXX) + 2 weight-4 Z-type (ZZZZ)</li>
+<li><strong>4 boundary stabilizers:</strong> 2 weight-2 X-type (XX) + 2 weight-2 Z-type (ZZ)</li>
+<li><strong>8 ancilla qubits</strong> (one per stabilizer)</li>
+<li><strong>Total: 17 physical qubits</strong> → the name "Surface-17"</li>
+<li><strong>Distance 3:</strong> corrects any single-qubit error</li>
+</ul>
+
+<div class="aside"><div class="aside-label">💡 Why Surface-17 is the "hello world" of surface codes</div>
+<p>With just 17 qubits, you can demonstrate the full error correction cycle: prepare a logical state, run d rounds of syndrome extraction, decode, correct, and verify. Every major superconducting qubit lab has demonstrated Surface-17 or an equivalent. It's the proof-of-concept size, analogous to how the 3-qubit repetition code is the hello world for classical error correction.</p>
+</div>
+
+<h3>Syndrome Extraction Circuits</h3>
+<p>In practice, measuring a stabilizer requires a <strong>quantum circuit</strong>: prepare an ancilla in |0⟩ (for Z-checks) or |+⟩ (for X-checks), apply CNOTs between the ancilla and each data qubit, then measure the ancilla.</p>
+
+<div class="example"><div class="example-label">🔬 Syndrome circuit for one Z-stabilizer (ZZZZ)</div>
+<ol>
+<li>Prepare ancilla in |+⟩ state</li>
+<li>Apply CNOT(data₁, ancilla), CNOT(data₂, ancilla), CNOT(data₃, ancilla), CNOT(data₄, ancilla)</li>
+<li>Measure ancilla in X basis</li>
+<li>Outcome = eigenvalue of Z₁Z₂Z₃Z₄ ✓</li>
+</ol>
+<p><strong>The CNOT order matters!</strong> A bad order can propagate a single ancilla error into a weight-2 data error, which could fool the decoder. The standard "N-order" or "Z-order" patterns are designed so that any single fault creates at most a weight-1 effective data error.</p>
+<p>Each syndrome round takes about 6 time steps: ancilla preparation + 4 CNOTs + measurement. On superconducting hardware, this is about 1μs total.</p>
+</div>
+
+<div class="aside"><div class="aside-label">💡 Why multiple syndrome rounds?</div>
+<p>A single syndrome measurement can itself be faulty (the ancilla might have an error). To distinguish data errors from measurement errors, we need to measure the syndrome <strong>d times</strong> and compare across rounds. Only syndromes that persist across multiple rounds are "real" data errors; transient ones are measurement errors. This turns the 2D decoding problem into a <strong>3D space-time</strong> decoding problem (x, y, time).</p>
+</div>`
+},
+// QUIZ PART 3
+{
+  id:"quiz-rotated", part:3, partTitle:"The Rotated Planar Code", title:"Quiz: The Rotated Planar Code",
+  quiz:[
+    {q:"Data qubits in a distance-d rotated planar code:",options:["d²","2d²−1","d²+(d−1)²","(2d−1)²"],correct:0,explanation:"Exactly d² data qubits in a d×d grid."},
+    {q:"What construction relates unrotated and rotated codes?",options:["Hexagonal lattice","The medial (rectified) lattice, rotated 45°","Dual lattice","Hadamard on all qubits"],correct:1,explanation:"The medial graph places new vertices at edge midpoints, naturally producing the rotated code's checkerboard pattern."},
+    {q:"Boundary stabilizer weight in the rotated code:",options:["Weight-1","Weight-2","Weight-3","Weight-4"],correct:1,explanation:"Boundary stabilizers are weight-2, compared to weight-3 in the unrotated code."},
+    {q:"The XZZX code is advantageous for:",options:["Fewer qubits","Biased noise (dominant dephasing)","No syndrome measurement needed","More logical qubits"],correct:1,explanation:"Under biased noise, XZZX achieves much higher thresholds—approaching 50% for pure Z noise."},
+    {q:"Surface-17 ([[9,1,3]]) total physical qubits:",options:["9","13","17","25"],correct:2,explanation:"9 data + 8 ancilla = 17 total."},
+  ]
+},
+// ══════════════════════════════════════════════════════════════
+// PART IV: DECODING
+// ══════════════════════════════════════════════════════════════
+{
+  id:"decoding-problem", part:4, partTitle:"Decoding Surface Codes",
+  title:"The Decoding Problem",
+  content:`<h3>What the Decoder Must Do</h3>
+<p>After syndrome measurement, the decoder receives a binary string indicating which stabilizers returned −1. It must output a <strong>correction operator C</strong> such that C·E ∈ S (the stabilizer group), where E is the unknown actual error.</p>
+
+<div class="aside"><div class="aside-label">💡 The decoder's freedom: equivalence classes</div>
+<p>The decoder doesn't need to find E exactly. It only needs C to be in the same <strong>coset</strong> as E⁻¹ = E (since Pauli operators are self-inverse). Two errors in the same coset E·S differ by a stabilizer, so any correction from that coset works equally well.</p>
+<p>There are 4 cosets for a k=1 code (corresponding to I, X̄, Z̄, Ȳ = iX̄Z̄). The decoder must identify which of these 4 cosets E belongs to, given only the syndrome (which narrows it down to 2 candidates for each of the X and Z decoding sub-problems).</p>
+</div>
+
+<h3>Noise Models — from simplest to most realistic</h3>
+
+<p><strong>1. Code-capacity noise</strong> (simplest):</p>
+<ul>
+<li>Each qubit independently suffers X, Y, or Z with probability p</li>
+<li>Syndrome measurements are <strong>perfect</strong> (no measurement errors)</li>
+<li>Only one round of syndrome needed</li>
+<li>Decoding is a 2D problem</li>
+<li>Highest thresholds (~10–11%)</li>
+</ul>
+
+<p><strong>2. Phenomenological noise:</strong></p>
+<ul>
+<li>Data qubit errors as above</li>
+<li>Each syndrome bit is <strong>independently flipped</strong> with probability q</li>
+<li>Need d rounds of syndrome measurement → compare across time</li>
+<li>Decoding becomes a <strong>3D problem</strong> (2D space + 1D time)</li>
+<li>Thresholds ~2.9–3.3%</li>
+</ul>
+
+<p><strong>3. Circuit-level noise</strong> (most realistic):</p>
+<ul>
+<li>Every gate, preparation, measurement, and idle location has error probability p</li>
+<li>Errors can <strong>propagate</strong> through CNOT gates (an X error on CNOT control spreads to target)</li>
+<li>Must model the full syndrome extraction circuit</li>
+<li>Thresholds ~0.5–0.7%</li>
+</ul>
+
+<div class="example"><div class="example-label">🔬 Why circuit-level is much harder</div>
+<p>In code-capacity, a single X error creates a clean pair of anyons that the decoder can easily match. In circuit-level noise, a single fault during the CNOT schedule can create a <strong>correlated pair of errors</strong> on two data qubits (if the fault is on a CNOT gate), or a <strong>time-like error</strong> (if the fault is on a measurement). The decoder must handle all these correlated error patterns, which drastically reduces the threshold.</p>
+</div>
+
+<h3>The Matching Graph</h3>
+<p>For CSS surface codes under independent X/Z noise, the decoding splits into two independent problems:</p>
+<ul>
+<li><strong>X-error decoding:</strong> Use Z-stabilizer syndrome (excited plaquettes) → match m-anyon pairs</li>
+<li><strong>Z-error decoding:</strong> Use X-stabilizer syndrome (excited vertices) → match e-anyon pairs</li>
+</ul>
+<p>Each sub-problem is encoded as a <strong>weighted graph</strong>:</p>
+<ul>
+<li><strong>Nodes:</strong> syndrome defects (−1 stabilizers) + virtual boundary nodes</li>
+<li><strong>Edges:</strong> connect every pair of defects (and each defect to the boundary)</li>
+<li><strong>Edge weight:</strong> the minimum number of physical errors needed to create that pair, weighted by −log(p). Equivalently, the Manhattan distance on the lattice.</li>
+</ul>
+<p>The decoder finds the <strong>minimum-weight perfect matching</strong> on this graph. Each matched pair defines a correction chain (the shortest path between the two matched defects).</p>
+
+<div class="aside"><div class="aside-label">💡 Why matching is the right abstraction</div>
+<p>Anyons always come in pairs (or are paired with the boundary). So the syndrome always has an even number of defects. A "matching" is a partition into pairs. The minimum-weight matching is the one corresponding to the most probable set of errors (under independent noise). This is why MWPM is the natural decoder for surface codes.</p>
+</div>`
+},
+{
+  id:"decoding-algorithms", part:4, partTitle:"Decoding Surface Codes",
+  title:"Decoding Algorithms: MWPM, Union-Find & Beyond",
+  content:`<h3>Minimum-Weight Perfect Matching (MWPM)</h3>
+<p>The gold-standard decoder. It finds the most probable correction under the independent-error assumption.</p>
+
+<div class="example"><div class="example-label">🔬 MWPM step by step</div>
+<p>Suppose the syndrome has 4 defects at positions A, B, C, D on the lattice:</p>
+<ol>
+<li><strong>Compute all pairwise distances:</strong> d(A,B), d(A,C), d(A,D), d(B,C), d(B,D), d(C,D), plus distances to boundary for each.</li>
+<li><strong>Build a complete weighted graph:</strong> 4 nodes + boundary node, all pairwise edges with weights = distances.</li>
+<li><strong>Run the blossom algorithm:</strong> Find the matching that minimizes total weight. Maybe the result is {A↔B, C↔D} with total weight 5, or {A↔C, B↔D} with weight 7, or {A↔boundary, B↔C, D↔boundary} with weight 6. The algorithm finds the minimum.</li>
+<li><strong>Apply correction:</strong> For each matched pair, the correction is the shortest path between them (a chain of Pauli operators).</li>
+</ol>
+</div>
+
+<p><strong>Complexity:</strong> Edmonds' blossom algorithm is O(n³) for n defects. But n is the number of <em>defects</em>, not qubits—at low error rates, n ≪ d². Modern implementations exploit this sparsity.</p>
+
+<p><strong>Sparse Blossom (Higgott & Gidney, PyMatching v2):</strong> Instead of building the full complete graph and running classic blossom, they grow alternating trees directly in the detector graph, using a priority queue. This achieves near-linear runtime in practice for typical error rates. Speed: ~1 million errors decoded per second per CPU core.</p>
+
+<h3>Union-Find Decoder</h3>
+<p>Delfosse and Nickerson (2017) introduced a decoder with almost-linear worst-case complexity.</p>
+
+<div class="example"><div class="example-label">🔬 Union-Find step by step</div>
+<ol>
+<li><strong>Initialize:</strong> Each syndrome defect starts as its own singleton cluster.</li>
+<li><strong>Growth phase:</strong> All clusters grow simultaneously by one lattice step (expanding their boundary by one edge). This uses the <strong>Union-Find data structure</strong> (union by rank + path compression).</li>
+<li><strong>Merge:</strong> When two growing clusters touch, they merge into one cluster (using the Union operation). If a cluster touches the boundary, it merges with the boundary.</li>
+<li><strong>Termination:</strong> Continue until every cluster has an even number of defects (or is connected to the boundary). An "even" cluster can be internally matched; an "odd" cluster must reach the boundary.</li>
+<li><strong>Peeling:</strong> Within each final cluster, match defects greedily using a peeling decoder (remove leaf nodes of the cluster's spanning tree one at a time).</li>
+</ol>
+</div>
+
+<div class="aside"><div class="aside-label">💡 Why Union-Find is so fast</div>
+<p>The Union-Find data structure supports union and find operations in O(α(n)) amortized time, where α is the inverse Ackermann function—effectively constant for all practical purposes. The total runtime is O(n·α(n)) where n is the number of lattice sites. Compare with MWPM's O(d³) worst-case (for d defects) or O(d⁶) if there are O(d²) defects.</p>
+<p>The trade-off: Union-Find doesn't find the <em>optimal</em> matching—just a "good enough" one. The threshold drops from ~10.3% to ~9.9% (code-capacity), a small price for a massive speedup.</p>
+</div>
+
+<h3>Other Decoders</h3>
+<ul>
+<li><strong>Maximum-Likelihood (ML):</strong> Theoretically optimal—finds the most probable <em>equivalence class</em>, not just the most probable error. Computationally #P-hard (intractable). Threshold ~10.9%.</li>
+<li><strong>Renormalization Group (RG):</strong> Coarse-grain the lattice hierarchically, decode at each scale. O(n log n). Threshold ~9%. Good for hardware implementation.</li>
+<li><strong>Neural Network Decoders:</strong> Train a NN (e.g., a CNN or GNN) on syndrome → correction examples. Can approach MWPM performance with GPU acceleration. Active research.</li>
+<li><strong>Belief Propagation (BP):</strong> Fast iterative message-passing. Works well for LDPC codes but struggles with surface codes due to many short cycles in the Tanner graph.</li>
+</ul>
+
+<h3>The Dennis-Kitaev-Landahl-Preskill Mapping</h3>
+<p>A beautiful result from 2002: the optimal ML threshold maps to a phase transition in the <strong>random-bond Ising model</strong> (RBIM).</p>
+
+<div class="aside"><div class="aside-label">💡 The stat-mech mapping explained</div>
+<p>Consider the surface code with independent Z errors at rate p. The ML decoder must determine which homology class the error belongs to—equivalently, whether the error chain wraps around the torus.</p>
+<p>Map each edge to an Ising bond: with probability (1−p), the bond is ferromagnetic (+J); with probability p, it's antiferromagnetic (−J). The ML decoding success probability equals the probability that the RBIM is in the <strong>ordered (ferromagnetic) phase</strong>.</p>
+<p>The RBIM on the square lattice has a known phase transition at the <strong>Nishimori line</strong>: p_c ≈ 10.9%. Below this error rate, the Ising model orders → ML decoding succeeds. Above it, the model disorders → logical errors dominate.</p>
+<p>This gave the first surface code threshold without any simulation—purely from the statistical mechanics literature!</p>
+</div>
+
+<p><strong>Summary of threshold values (code-capacity, depolarizing noise on toric code):</strong></p>
+<table style="width:100%;border-collapse:collapse;font-size:13px;margin:8px 0">
+<tr style="background:rgba(0,0,0,0.06)"><th style="padding:6px">Decoder</th><th style="padding:6px">Threshold</th><th style="padding:6px">Complexity</th></tr>
+<tr><td style="padding:6px">ML (optimal)</td><td style="padding:6px">~10.9%</td><td style="padding:6px">#P-hard</td></tr>
+<tr><td style="padding:6px">MWPM</td><td style="padding:6px">~10.3%</td><td style="padding:6px">O(n³) worst, ~O(n) practice</td></tr>
+<tr><td style="padding:6px">Union-Find</td><td style="padding:6px">~9.9%</td><td style="padding:6px">O(n·α(n))</td></tr>
+<tr><td style="padding:6px">RG</td><td style="padding:6px">~9%</td><td style="padding:6px">O(n log n)</td></tr>
+</table>`
+},
+// QUIZ PART 4
+{
+  id:"quiz-decoding", part:4, partTitle:"Decoding Surface Codes", title:"Quiz: Decoding Surface Codes",
+  quiz:[
+    {q:"MWPM code-capacity threshold for depolarizing noise:",options:["~5%","~10.3%","~15%","~50%"],correct:1,explanation:"MWPM achieves ~10.3%, close to the optimal ML threshold of ~10.9%."},
+    {q:"Why does decoding split into two independent matching problems?",options:["X and Z errors have different probabilities","In a CSS code, X errors trigger Z-stabilizers and vice versa, and they're independent under independent noise","The code is concatenated","Only works for toric, not planar"],correct:1,explanation:"CSS structure + independent noise → two parallel matching problems."},
+    {q:"Union-Find's key advantage over MWPM:",options:["Higher threshold","Almost-linear time, enabling real-time decoding","Handles correlated errors","No syndrome measurements needed"],correct:1,explanation:"O(n·α(n)) ≈ O(n) time, fast enough for real-time operation at ~1μs syndrome rates."},
+    {q:"The optimal ML threshold maps to:",options:["2D Ising at zero field","Random-bond Ising model on the Nishimori line","Heisenberg antiferromagnet","XY model"],correct:1,explanation:"Dennis et al. (2002) showed the Nishimori line phase transition gives p_c ≈ 10.9%."},
+    {q:"Circuit-level noise threshold is approximately:",options:["~0.1%","~0.5–0.7%","~3%","~10%"],correct:1,explanation:"Full circuit simulation with gate/prep/measurement errors gives ~0.5–0.7%."},
+  ]
+},
+// ══════════════════════════════════════════════════════════════
+// PART V: LATTICE SURGERY
+// ══════════════════════════════════════════════════════════════
+{
+  id:"surgery-intro", part:5, partTitle:"Logical Operations & Lattice Surgery",
+  title:"Performing Computation with Surface Codes",
+  content:`<h3>The Universality Problem</h3>
+<p>A quantum memory is useless without gates. For the surface code, the situation is:</p>
+<ul>
+<li><strong>Easy (by deformation):</strong> Logical Pauli gates X̄, Z̄ — apply a physical Pauli chain along a non-contractible path. These are "free" in the Pauli frame.</li>
+<li><strong>Moderate:</strong> Logical Hadamard H̄ — apply physical H to every qubit, then rotate the patch 90° (swaps smooth↔rough boundaries). Requires some care with boundary stabilizers.</li>
+<li><strong>Hard (by Eastin-Knill):</strong> The T gate (π/8 rotation) <strong>cannot</strong> be done transversally on any single code. Requires magic state distillation.</li>
+<li><strong>The bridge:</strong> Logical CNOT — can be done transversally in principle (CNOT each physical qubit pair), but this requires non-local connections between two code patches. Not feasible in 2D NN hardware.</li>
+</ul>
+
+<div class="aside"><div class="aside-label">💡 Why Eastin-Knill matters</div>
+<p>The Eastin-Knill theorem states: for any quantum error-correcting code, the set of gates implementable by transversal operations forms at most a finite group, which cannot be universal. This means <em>some</em> gate must require a non-transversal implementation. For the surface code, the T gate is the "hard" one, requiring magic state distillation and injection—the dominant cost of fault-tolerant computation.</p>
+</div>
+
+<h3>Lattice Surgery: The Key Idea</h3>
+<p>Lattice surgery (Horsman, Fowler, Devitt, Van Meter, 2012) solves the CNOT problem with a beautiful insight:</p>
+<p><strong>Instead of moving quantum information or connecting distant qubits, we modify the code itself—merging and splitting patches—to perform logical measurements.</strong></p>
+
+<h3>The Merge Operation in Detail</h3>
+<p>Consider two adjacent surface code patches, each encoding a logical qubit, separated by a gap. A <strong>rough merge</strong> (along rough boundaries) proceeds as:</p>
+<ol>
+<li>The gap between patches contains a row of fresh qubits, initialized in |0⟩</li>
+<li>We activate new stabilizer measurements that span the gap, turning the gap qubits into part of a unified larger code</li>
+<li>The weight-2 boundary stabilizers of each patch are extended into weight-4 stabilizers spanning both patches</li>
+<li>After d rounds of stabilization, the merged code is in its code space</li>
+<li>The merge outcome = product of the new stabilizer eigenvalues = <strong>Z̄₁ ⊗ Z̄₂</strong> (the logical ZZ parity)</li>
+</ol>
+
+<div class="example"><div class="example-label">🔬 Why merge measures ZZ parity</div>
+<p>Before merging, each patch has its own Z̄. After merging into one large patch, the two original Z̄ operators become <em>one</em> stabilizer of the merged code (since they share the same boundaries). The eigenvalue of this new stabilizer is Z̄₁ · Z̄₂, giving us the parity measurement.</p>
+<p>Crucially, this is a <strong>projective measurement</strong>: after the merge, the system is in an eigenstate of Z̄₁Z̄₂, but the individual values of Z̄₁ and Z̄₂ are undisturbed (up to the measurement outcome).</p>
+</div>
+
+<h3>The Split Operation</h3>
+<p>The reverse: measure qubits along a cut line in the Z basis (for rough splits) or X basis (for smooth splits). This breaks the large patch into two smaller patches, each with their own logical qubit. The split outcomes, combined with the merge outcome, determine any Pauli corrections needed.</p>
+
+<div class="aside"><div class="aside-label">💡 Merge = entangle, Split = disentangle</div>
+<p>A merge creates entanglement between two logical qubits (via the joint parity measurement). A split initializes a new logical qubit. The combination merge→split implements a controlled operation. This is the foundation of all lattice surgery gate constructions.</p>
+</div>`
+},
+{
+  id:"surgery-cnot", part:5, partTitle:"Logical Operations & Lattice Surgery",
+  title:"CNOT Gate & Universal Computation",
+  content:`<h3>CNOT via Lattice Surgery — Full Walkthrough</h3>
+<p>The logical CNOT between control |C⟩ and target |T⟩ uses an ancilla patch:</p>
+
+<div class="example"><div class="example-label">🔬 State tracking through the CNOT protocol</div>
+<p>Let |C⟩ = α|0⟩ + β|1⟩ and |T⟩ = a|0⟩ + b|1⟩. We need the output to be α·a|00⟩ + α·b|01⟩ + β·a|11⟩ + β·b|10⟩.</p>
+<ol>
+<li><strong>Prepare ancilla |A⟩ = |+⟩:</strong> Total state: (α|0⟩+β|1⟩)_C ⊗ |+⟩_A ⊗ (a|0⟩+b|1⟩)_T</li>
+<li><strong>Merge C and A (measure Z̄_C Z̄_A):</strong> If outcome = +1, state is projected to α|0+⟩+β|1−⟩ (up to normalization). The ancilla is now entangled with the control.</li>
+<li><strong>Split C and A:</strong> This preserves the entanglement but separates the patches physically.</li>
+<li><strong>Merge A and T (measure X̄_A X̄_T):</strong> This transfers the entanglement to the target. The ancilla mediates the CNOT.</li>
+<li><strong>Split and measure A in Z basis:</strong> The measurement outcome, combined with the merge outcomes, determines Pauli corrections on C and/or T.</li>
+</ol>
+<p>After corrections (tracked in the <strong>Pauli frame</strong>—classical software), the result is the desired CNOT(C,T). ✓</p>
+</div>
+
+<p><strong>Resource count:</strong> For d=3 rotated surface codes: 53 total physical qubits for the CNOT (33 data + 20 syndrome). This is <strong>half</strong> the 106 qubits needed by defect-braiding approaches.</p>
+
+<h3>Magic State Distillation for T Gates</h3>
+<p>The T gate applies the rotation |0⟩→|0⟩, |1⟩→e^{iπ/4}|1⟩. It can be implemented by:</p>
+<ol>
+<li><strong>Preparing the magic state</strong> |T⟩ = (|0⟩ + e^{iπ/4}|1⟩)/√2 using a non-fault-tolerant physical T gate (noisy!)</li>
+<li><strong>Distilling</strong> using the 15-to-1 protocol: Feed 15 noisy magic states into a Reed-Muller-based circuit (15 CNOT gates + measurements). Output: 1 magic state with error suppressed from ε to ~35ε³.</li>
+<li><strong>Injecting</strong> the distilled state into the computation via gate teleportation: CNOT the target with the magic state, measure the magic state, apply conditional S correction.</li>
+</ol>
+
+<div class="aside"><div class="aside-label">💡 Why distillation dominates the resource budget</div>
+<p>Each T gate requires ~15 magic states → ~15 logical qubits just for one distillation factory. A typical quantum algorithm (e.g., Shor's algorithm for 2048-bit RSA) requires billions of T gates. Even with pipelining and parallelism, magic state factories consume the majority of the physical qubit budget. This is <em>the</em> bottleneck of fault-tolerant quantum computing.</p>
+<p>Estimates suggest ~1,000–10,000 physical qubits per magic state factory, and you need many factories running in parallel. Total: millions of physical qubits, dominated by T gate costs.</p>
+</div>
+
+<h3>The Full Fault-Tolerant Stack</h3>
+<ol>
+<li><strong>Physical layer:</strong> Superconducting qubits / trapped ions / etc. in a 2D grid</li>
+<li><strong>Code layer:</strong> Rotated surface code patches (each ~d² data + d²−1 ancilla qubits)</li>
+<li><strong>Syndrome extraction:</strong> ~d rounds per error correction cycle (~dμs)</li>
+<li><strong>Real-time decoder:</strong> Union-Find or MWPM, must keep up with syndrome rate</li>
+<li><strong>Logical gates:</strong> Lattice surgery for CNOT; magic state factories for T gates</li>
+<li><strong>Pauli frame:</strong> Classical software tracking all Pauli corrections from measurements</li>
+<li><strong>Compiler:</strong> Translates quantum circuit → lattice surgery instructions → hardware pulses</li>
+</ol>`
+},
+// QUIZ PART 5
+{
+  id:"quiz-surgery", part:5, partTitle:"Logical Operations & Lattice Surgery", title:"Quiz: Lattice Surgery",
+  quiz:[
+    {q:"What does a merge operation physically do?",options:["Move qubits between patches","Activate new stabilizers across the boundary to form a joint code","Apply transversal CNOT","Teleport state between patches"],correct:1,explanation:"New stabilizers spanning the boundary create a unified code and measure logical parity."},
+    {q:"Physical qubits for a lattice surgery CNOT (d=3):",options:["17","34","53","106"],correct:2,explanation:"53 total (33 data + 20 syndrome)—half the defect-braiding cost."},
+    {q:"Why can't the surface code have a transversal universal gate set?",options:["Distance too small","Eastin-Knill theorem","3D connectivity needed","Stabilizers aren't Clifford"],correct:1,explanation:"Eastin-Knill: no code can implement a universal gate set transversally."},
+    {q:"The 15-to-1 distillation protocol:",options:["Distills 15 logical qubits into 1","Consumes 15 noisy |T⟩ states to produce 1 cleaner one","Applies 15 rounds of error correction","Applies 15 physical T gates"],correct:1,explanation:"15 noisy magic states → 1 with error suppressed from ε to ~35ε³."},
+    {q:"The dominant cost of fault-tolerant surface code computation:",options:["Qubit fabrication","Syndrome speed","Magic state distillation for T gates","Classical decoding"],correct:2,explanation:"T gates require distillation factories consuming the majority of the physical qubit budget."},
+  ]
+},
+// ══════════════════════════════════════════════════════════════
+// PART VI: EXPERIMENTS
+// ══════════════════════════════════════════════════════════════
+{
+  id:"experiments", part:6, partTitle:"Experiments & the Frontier",
+  title:"Experimental Milestones & the Road Ahead",
+  content:`<h3>Google Quantum AI: Below Threshold (2024)</h3>
+<p>The landmark demonstration on the Willow processor:</p>
+<ul>
+<li><strong>Distance-7:</strong> 101 qubits, 0.143% logical error per cycle</li>
+<li><strong>Error suppression Λ ≈ 2.14:</strong> Going from d=5 to d=7 cuts the logical error rate by >2×, confirming exponential suppression below threshold</li>
+<li><strong>Beyond breakeven:</strong> Logical qubit lifetime exceeded the best physical qubit by 2.4×</li>
+<li><strong>Real-time decoding:</strong> d=5 code with 63μs average decoding latency</li>
+</ul>
+
+<div class="aside"><div class="aside-label">💡 Why Λ > 1 is the milestone</div>
+<p>The error suppression factor Λ = p_L(d) / p_L(d+2) measures how much the logical error rate improves when you increase the code distance by 2. If Λ > 1, you're below threshold: bigger codes are better. If Λ < 1, you're above threshold and bigger codes make things worse. Google's Λ ≈ 2.14 is definitive proof of below-threshold operation, the first time this has been achieved.</p>
+</div>
+
+<h3>IBM: Heavy-Hex Architecture</h3>
+<p>IBM uses a <strong>heavy-hexagonal lattice</strong>: a degree-3 graph (each qubit connects to at most 3 neighbors). This makes frequency allocation easier and reduces crosstalk in superconducting qubits, at the cost of more qubits per logical qubit. IBM has demonstrated d=3 surface codes on 127-qubit chips and performed lattice surgery between logical qubits.</p>
+
+<h3>Quantinuum: Trapped Ions</h3>
+<p>Trapped ions have ~10× higher gate fidelity than superconductors but ~100× slower cycle time. Quantinuum has demonstrated high-fidelity logical operations using color codes (related to surface codes) with real-time adaptive feedback, achieving some of the highest logical operation fidelities reported.</p>
+
+<h3>ETH Zurich: Lattice Surgery (2025)</h3>
+<p>Demonstrated <strong>lattice surgery between two distance-3 repetition codes</strong> by splitting a surface code qubit on a 17-qubit superconducting processor. This verified the merge/split operations at the heart of multi-qubit logical computation.</p>
+
+<h3>The Road Ahead</h3>
+<ul>
+<li><strong>Near-term (2025–2027):</strong> Distance-11+ codes (~200 qubits per logical qubit), multiple logical qubits with lattice surgery, first magic state factories</li>
+<li><strong>Medium-term (2027–2030):</strong> ~100 logical qubits, useful quantum simulations (small molecules, materials), possibly early quantum advantage in chemistry</li>
+<li><strong>Long-term:</strong> 1,000–10,000 logical qubits encoded in 10⁶–10⁸ physical qubits for cryptanalysis, large-scale chemistry, optimization</li>
+</ul>
+
+<div class="aside"><div class="aside-label">💡 Beyond surface codes: qLDPC codes</div>
+<p>Surface codes encode only k=1 logical qubit per patch, giving a poor encoding rate k/n → 0 as n grows. <strong>Quantum LDPC codes</strong> (like hypergraph product codes, bivariate bicycle codes, and Tanner codes) can achieve constant encoding rate k/n → const > 0 with growing distance. These are being actively explored as potential successors to surface codes for the long term, though they require non-local connectivity that's currently harder to build.</p>
+</div>`
+},
+// QUIZ PART 6
+{
+  id:"quiz-experiments", part:6, partTitle:"Experiments & the Frontier", title:"Quiz: Experiments & the Frontier",
+  quiz:[
+    {q:"Google's Willow error suppression factor Λ:",options:["1.0","1.5","2.14","10.0"],correct:2,explanation:"Λ ≈ 2.14: each distance increase by 2 cuts the logical error by >2×."},
+    {q:"'Beyond breakeven' means:",options:["Solves a classically hard problem","Logical qubit outlives the best physical qubit","Error correction overhead < 50%","Decoder faster than syndrome extraction"],correct:1,explanation:"The logical qubit's lifetime exceeded its best physical qubit by 2.4×."},
+    {q:"IBM's heavy-hex lattice advantage:",options:["Higher code distance per qubit","Degree-3 connectivity reduces crosstalk","More logical qubits per patch","Eliminates magic state distillation"],correct:1,explanation:"Degree-3 connectivity simplifies frequency allocation and reduces crosstalk."},
+    {q:"Estimated physical qubits for useful fault-tolerant QC:",options:["~1,000","~100,000","10⁶ to 10⁸","~10¹²"],correct:2,explanation:"1,000–10,000 logical qubits × 1,000–10,000 physical each = 10⁶–10⁸ total."},
+  ]
+},
+];
+
+// ══════════════════════════════════════════════════════════════
+// ENGINE (same as before, compact)
+// ══════════════════════════════════════════════════════════════
+let currentIdx=0, quizState={}, diagramStates={"toric-lattice":"both","anyon-creation":"X"};
+function getPartColor(p){const f=PARTS.find(x=>x.num===p);return f?f.color:"#555"}
+function buildSidebar(){const sb=document.getElementById("sidebar");let h="";for(const part of PARTS){h+=`<div class="sidebar-part-label" style="color:${part.color};border-left-color:${part.color}">Part ${part.num}: ${part.title}</div>`;SECTIONS.forEach((s,i)=>{if(s.part!==part.num)return;h+=`<button class="sidebar-item${i===currentIdx?" active":""}" onclick="goTo(${i})">${s.quiz?"📝 ":""}${s.title}</button>`})}sb.innerHTML=h}
+function toggleSidebar(){document.getElementById("sidebar").classList.toggle("open");document.getElementById("overlay").classList.toggle("open")}
+function goTo(i){currentIdx=i;render();document.getElementById("sidebar").classList.remove("open");document.getElementById("overlay").classList.remove("open");window.scrollTo(0,0)}
+function setDiagramState(id,v){diagramStates[id]=v;render()}
+
+// Diagrams
+function diagramToricLattice(mode){const s=60,ox=40,oy=40,L=4;let v=`<svg viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ap" viewBox="0 0 10 6" refX="10" refY="3" markerWidth="6" markerHeight="4" orient="auto"><path d="M0,0 L10,3 L0,6" fill="#aaa"/></marker></defs>`;if(mode==="both"||mode==="plaquette")for(let r=0;r<L;r++)for(let c=0;c<L;c++){const cx=ox+c*s+s/2,cy=oy+r*s+s/2;if(cx<=280&&cy<=280)v+=`<rect x="${cx-s/2+4}" y="${cy-s/2+4}" width="${s-8}" height="${s-8}" rx="4" fill="rgba(60,120,216,0.12)" stroke="rgba(60,120,216,0.4)" stroke-width="1.5" stroke-dasharray="4 2"/>`}for(let r=0;r<L;r++)for(let c=0;c<L;c++){if(c<L-1)v+=`<line x1="${ox+c*s}" y1="${oy+r*s}" x2="${ox+(c+1)*s}" y2="${oy+r*s}" stroke="#555" stroke-width="2.5"/>`;else v+=`<line x1="${ox+c*s}" y1="${oy+r*s}" x2="${ox+c*s+18}" y2="${oy+r*s}" stroke="#bbb" stroke-width="2" stroke-dasharray="3 3" marker-end="url(#ap)"/>`;if(r<L-1)v+=`<line x1="${ox+c*s}" y1="${oy+r*s}" x2="${ox+c*s}" y2="${oy+(r+1)*s}" stroke="#555" stroke-width="2.5"/>`;else v+=`<line x1="${ox+c*s}" y1="${oy+r*s}" x2="${ox+c*s}" y2="${oy+r*s+18}" stroke="#bbb" stroke-width="2" stroke-dasharray="3 3" marker-end="url(#ap)"/>`}for(let r=0;r<L;r++)for(let c=0;c<L;c++){if(c<L-1)v+=`<circle cx="${ox+c*s+s/2}" cy="${oy+r*s}" r="5" fill="#fff" stroke="#333" stroke-width="1.5"/>`;if(r<L-1)v+=`<circle cx="${ox+c*s}" cy="${oy+r*s+s/2}" r="5" fill="#fff" stroke="#333" stroke-width="1.5"/>`}if(mode==="both"||mode==="vertex")for(let r=0;r<L;r++)for(let c=0;c<L;c++)v+=`<circle cx="${ox+c*s}" cy="${oy+r*s}" r="12" fill="rgba(219,68,55,0.13)" stroke="rgba(219,68,55,0.5)" stroke-width="1.5"/>`;for(let r=0;r<L;r++)for(let c=0;c<L;c++)v+=`<circle cx="${ox+c*s}" cy="${oy+r*s}" r="3.5" fill="#333"/>`;v+=`<text x="160" y="310" text-anchor="middle" font-size="11" fill="#888" font-style="italic" font-family="DM Sans,sans-serif">4×4 toric code (periodic b.c. = dashed arrows)</text>`;if(mode==="both"||mode==="vertex")v+=`<text x="${ox-8}" y="${oy-8}" font-size="10" fill="#c33" font-weight="700" font-family="DM Sans">A_v</text>`;if(mode==="both"||mode==="plaquette")v+=`<text x="${ox+s/2+16}" y="${oy+s/2+4}" font-size="10" fill="#36a" font-weight="700" font-family="DM Sans">B_f</text>`;return v+`</svg>`}
+function diagramAnyonCreation(et){const s=60,ox=50,oy=50;let v=`<svg viewBox="0 0 360 280" xmlns="http://www.w3.org/2000/svg">`;for(let r=0;r<3;r++)for(let c=0;c<3;c++){if(c<2)v+=`<line x1="${ox+c*s}" y1="${oy+r*s}" x2="${ox+(c+1)*s}" y2="${oy+r*s}" stroke="#ccc" stroke-width="2"/>`;if(r<2)v+=`<line x1="${ox+c*s}" y1="${oy+r*s}" x2="${ox+c*s}" y2="${oy+(r+1)*s}" stroke="#ccc" stroke-width="2"/>`}const ec=et==="Z"?"#2a6":"#c33",dc=et==="Y"?"#a3a":ec;v+=`<line x1="${ox+s}" y1="${oy+s}" x2="${ox+2*s}" y2="${oy+s}" stroke="${ec}" stroke-width="4"/><circle cx="${ox+1.5*s}" cy="${oy+s}" r="7" fill="${dc}"/><text x="${ox+1.5*s}" y="${oy+s+4}" text-anchor="middle" font-size="10" fill="#fff" font-weight="700" font-family="DM Sans">${et}</text>`;for(let r=0;r<3;r++)for(let c=0;c<3;c++)v+=`<circle cx="${ox+c*s}" cy="${oy+r*s}" r="4" fill="#333"/>`;for(let r=0;r<3;r++)for(let c=0;c<3;c++){if(c<2)v+=`<circle cx="${ox+c*s+s/2}" cy="${oy+r*s}" r="4" fill="#fff" stroke="#999" stroke-width="1"/>`;if(r<2)v+=`<circle cx="${ox+c*s}" cy="${oy+r*s+s/2}" r="4" fill="#fff" stroke="#999" stroke-width="1"/>`}if(et==="X"||et==="Y"){v+=`<circle cx="${ox+1.5*s}" cy="${oy+.5*s}" r="14" fill="rgba(60,120,216,0.25)" stroke="#36a" stroke-width="2"/><text x="${ox+1.5*s}" y="${oy+.5*s+4}" text-anchor="middle" font-size="11" fill="#36a" font-weight="700" font-family="DM Sans">m</text>`;v+=`<circle cx="${ox+1.5*s}" cy="${oy+1.5*s}" r="14" fill="rgba(60,120,216,0.25)" stroke="#36a" stroke-width="2"/><text x="${ox+1.5*s}" y="${oy+1.5*s+4}" text-anchor="middle" font-size="11" fill="#36a" font-weight="700" font-family="DM Sans">m</text>`}if(et==="Z"||et==="Y"){v+=`<circle cx="${ox+s}" cy="${oy+s}" r="14" fill="rgba(219,68,55,0.2)" stroke="#c33" stroke-width="2"/><text x="${ox+s}" y="${oy+s+4}" text-anchor="middle" font-size="11" fill="#c33" font-weight="700" font-family="DM Sans">e</text>`;v+=`<circle cx="${ox+2*s}" cy="${oy+s}" r="14" fill="rgba(219,68,55,0.2)" stroke="#c33" stroke-width="2"/><text x="${ox+2*s}" y="${oy+s+4}" text-anchor="middle" font-size="11" fill="#c33" font-weight="700" font-family="DM Sans">e</text>`}const d=et==="X"?"X error → m-anyon pair on adjacent plaquettes":et==="Z"?"Z error → e-anyon pair on adjacent vertices":"Y = iXZ → both e-pair and m-pair";v+=`<text x="180" y="260" text-anchor="middle" font-size="11" fill="#888" font-style="italic" font-family="DM Sans">${d}</text>`;return v+`</svg>`}
+function diagramPlanarCode(){const s=50,ox=60,oy=50,d=4;let v=`<svg viewBox="0 0 380 340" xmlns="http://www.w3.org/2000/svg">`;v+=`<text x="${ox+d*s/2}" y="${oy-18}" text-anchor="middle" font-size="11" fill="#36a" font-weight="700" font-family="DM Sans">smooth boundary</text>`;v+=`<text x="${ox+d*s/2}" y="${oy+(d-1)*s+32}" text-anchor="middle" font-size="11" fill="#36a" font-weight="700" font-family="DM Sans">smooth boundary</text>`;v+=`<line x1="${ox}" y1="${oy-6}" x2="${ox+d*s}" y2="${oy-6}" stroke="#36a" stroke-width="3"/><line x1="${ox}" y1="${oy+(d-1)*s+6}" x2="${ox+d*s}" y2="${oy+(d-1)*s+6}" stroke="#36a" stroke-width="3"/>`;v+=`<line x1="${ox-6}" y1="${oy}" x2="${ox-6}" y2="${oy+(d-1)*s}" stroke="#c33" stroke-width="3"/><line x1="${ox+d*s+6}" y1="${oy}" x2="${ox+d*s+6}" y2="${oy+(d-1)*s}" stroke="#c33" stroke-width="3"/>`;for(let r=0;r<d;r++)for(let c=0;c<=d;c++){if(c<d)v+=`<line x1="${ox+c*s}" y1="${oy+r*s}" x2="${ox+(c+1)*s}" y2="${oy+r*s}" stroke="#bbb" stroke-width="2"/>`}for(let c=0;c<=d;c++)for(let r=0;r<d-1;r++)v+=`<line x1="${ox+c*s}" y1="${oy+r*s}" x2="${ox+c*s}" y2="${oy+(r+1)*s}" stroke="#bbb" stroke-width="2"/>`;v+=`<line x1="${ox+2*s}" y1="${oy-6}" x2="${ox+2*s}" y2="${oy+(d-1)*s+6}" stroke="#36a" stroke-width="2.5" stroke-dasharray="6 3" opacity="0.7"/><text x="${ox+2*s+10}" y="${oy+(d-1)*s/2}" font-size="13" fill="#36a" font-weight="700" font-family="DM Sans">Z̄</text>`;v+=`<line x1="${ox-6}" y1="${oy+s}" x2="${ox+d*s+6}" y2="${oy+s}" stroke="#c33" stroke-width="2.5" stroke-dasharray="6 3" opacity="0.7"/><text x="${ox+d*s/2}" y="${oy+s-10}" font-size="13" fill="#c33" font-weight="700" font-family="DM Sans">X̄</text>`;for(let r=0;r<d;r++)for(let c=0;c<=d;c++)v+=`<circle cx="${ox+c*s}" cy="${oy+r*s}" r="3" fill="#333"/>`;v+=`<text x="190" y="325" text-anchor="middle" font-size="11" fill="#888" font-style="italic" font-family="DM Sans">Planar code (d=4)</text>`;return v+`</svg>`}
+function diagramRotatedCode(){const d=5,s=44,ox=80,oy=50;let v=`<svg viewBox="0 0 380 340" xmlns="http://www.w3.org/2000/svg">`;for(let r=0;r<d-1;r++)for(let c=0;c<d-1;c++){const cx=ox+c*s+s/2,cy=oy+r*s+s/2,isX=(r+c)%2===0,col=isX?"rgba(219,68,55,":"rgba(60,120,216,";v+=`<rect x="${cx-s/2+3}" y="${cy-s/2+3}" width="${s-6}" height="${s-6}" rx="4" fill="${col}0.12)" stroke="${col}0.4)" stroke-width="1.5"/>`}for(let r=0;r<d;r++)for(let c=0;c<d;c++){if(c<d-1)v+=`<line x1="${ox+c*s}" y1="${oy+r*s}" x2="${ox+(c+1)*s}" y2="${oy+r*s}" stroke="#ddd" stroke-width="1"/>`;if(r<d-1)v+=`<line x1="${ox+c*s}" y1="${oy+r*s}" x2="${ox+c*s}" y2="${oy+(r+1)*s}" stroke="#ddd" stroke-width="1"/>`}for(let r=0;r<d;r++)for(let c=0;c<d;c++)v+=`<circle cx="${ox+c*s}" cy="${oy+r*s}" r="6" fill="#fff" stroke="#333" stroke-width="1.5"/>`;v+=`<text x="${ox+s/2}" y="${oy+s/2+4}" text-anchor="middle" font-size="8" fill="#c33" font-weight="700" font-family="DM Sans">XXXX</text>`;v+=`<text x="${ox+1.5*s}" y="${oy+s/2+4}" text-anchor="middle" font-size="8" fill="#36a" font-weight="700" font-family="DM Sans">ZZZZ</text>`;v+=`<text x="${ox+(d-1)*s/2}" y="${oy+(d-1)*s+40}" text-anchor="middle" font-size="11" fill="#888" font-style="italic" font-family="DM Sans">Rotated code (d=5): ${d*d} data qubits, checkerboard stabilizers</text>`;v+=`<text x="${ox+(d-1)*s/2}" y="${oy+(d-1)*s+56}" text-anchor="middle" font-size="10" fill="#999" font-family="DM Sans"><tspan fill="#c33">■</tspan> X-stab (XXXX)  <tspan fill="#36a">■</tspan> Z-stab (ZZZZ)</text>`;return v+`</svg>`}
+
+function renderDiagram(id){if(id==="toric-lattice"){const m=diagramStates["toric-lattice"]||"both",bs=["both","vertex","plaquette","none"].map(v=>`<button class="diagram-btn${m===v?" active":""}" onclick="setDiagramState('toric-lattice','${v}')">${v==="both"?"All Stabilizers":v==="vertex"?"Vertex (A_v)":v==="plaquette"?"Plaquette (B_f)":"Lattice Only"}</button>`).join("");return `<div class="diagram-box"><div class="diagram-controls">${bs}</div>${diagramToricLattice(m)}<div class="diagram-caption"><b>Legend:</b> ● vertices, ○ qubits on edges, <span style="color:#c33">red halos</span> = A_v = ∏X, <span style="color:#36a">blue squares</span> = B_f = ∏Z. Dashed arrows = periodic b.c.</div></div>`}if(id==="anyon-creation"){const et=diagramStates["anyon-creation"]||"X",bs=["X","Z","Y"].map(t=>`<button class="diagram-btn${et===t?" active":""}" onclick="setDiagramState('anyon-creation','${t}')">${t} error</button>`).join("");return `<div class="diagram-box"><div class="diagram-controls">${bs}</div>${diagramAnyonCreation(et)}</div>`}if(id==="planar-code")return `<div class="diagram-box">${diagramPlanarCode()}</div>`;if(id==="rotated-code")return `<div class="diagram-box">${diagramRotatedCode()}</div>`;return ""}
+
+function ensureQS(id){if(!quizState[id])quizState[id]={answers:{},checked:{}}}
+function selectOption(sid,qi,oi){ensureQS(sid);if(quizState[sid].checked[qi])return;quizState[sid].answers[qi]=oi;render()}
+function checkAnswer(sid,qi){ensureQS(sid);quizState[sid].checked[qi]=true;render()}
+function renderQuiz(sec){ensureQS(sec.id);const qs=quizState[sec.id],questions=sec.quiz,tc=Object.keys(qs.checked).length,sc=Object.keys(qs.checked).reduce((a,qi)=>a+(qs.answers[qi]===questions[qi].correct?1:0),0);let h="";if(tc===questions.length){const cls=sc===questions.length?"perfect":sc>=questions.length*.7?"good":"retry",msg=sc===questions.length?" — Perfect! 🎯":sc>=questions.length*.7?" — Great job! 💪":" — Review and retry";h+=`<div class="quiz-score ${cls}">Score: ${sc}/${questions.length}${msg}</div>`}questions.forEach((q,qi)=>{const ans=qs.answers[qi]!==undefined,chk=qs.checked[qi],ok=qs.answers[qi]===q.correct;h+=`<div class="quiz-question${chk?(ok?" correct":" wrong"):""}"><div class="quiz-q-text"><span class="quiz-q-num">Q${qi+1}.</span> ${q.q}</div>`;q.options.forEach((opt,oi)=>{let c="quiz-option";if(chk)c+=" locked";if(chk&&oi===q.correct)c+=" correct-answer";else if(chk&&qs.answers[qi]===oi&&!ok)c+=" wrong-answer";else if(qs.answers[qi]===oi)c+=" selected";let sf="";if(chk&&oi===q.correct)sf=" ✓";if(chk&&qs.answers[qi]===oi&&oi!==q.correct)sf=" ✗";h+=`<button class="${c}" onclick="selectOption('${sec.id}',${qi},${oi})"><span class="opt-letter">${String.fromCharCode(65+oi)}.</span>${opt}${sf}</button>`});if(ans&&!chk)h+=`<button class="check-btn" onclick="checkAnswer('${sec.id}',${qi})">Check Answer</button>`;if(chk)h+=`<div class="explanation-box"><strong>Explanation:</strong> ${q.explanation}</div>`;h+=`</div>`});return h}
+
+function render(){const sec=SECTIONS[currentIdx],pc=getPartColor(sec.part);document.getElementById("progressFill").style.width=`${((currentIdx+1)/SECTIONS.length)*100}%`;document.getElementById("progressFill").style.background=pc;buildSidebar();let h=`<div class="part-badge" style="background:${pc}">Part ${sec.part}: ${sec.partTitle}</div><h2>${sec.title}</h2>`;if(sec.quiz)h+=renderQuiz(sec);else{h+=`<div class="content-body">${sec.content}</div>`;if(sec.diagram)h+=renderDiagram(sec.diagram)}h+=`<div class="nav-bar"><button class="nav-btn" ${currentIdx===0?"disabled":""} onclick="goTo(${currentIdx-1})">← Previous</button><span class="nav-counter">${currentIdx+1} / ${SECTIONS.length}</span><button class="nav-btn primary" style="background:${pc}" ${currentIdx===SECTIONS.length-1?"disabled":""} onclick="goTo(${currentIdx+1})">Next →</button></div>`;document.getElementById("mainContent").innerHTML=h}
+render();
+</script>
+</body>
+</html>
